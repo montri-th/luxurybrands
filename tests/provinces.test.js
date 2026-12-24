@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildProvinceModel, installProvinceLayers, provinceBounds, PROVINCE_LAYERS, PROVINCE_FILL_MAX_ZOOM, PROVINCE_OUTLINE_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM} from '../js/provinces.js';
+import {buildProvinceModel, provinceRanking, installProvinceLayers, provinceBounds, PROVINCE_LAYERS, PROVINCE_FILL_MAX_ZOOM, PROVINCE_OUTLINE_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM} from '../js/provinces.js';
 import {PROVINCES, filterRows} from '../js/model.js';
 import {renderOverview, metricTile, heading} from '../js/panel.js';
 import {PICTOGRAM_CONTRACT} from '../js/navigation.js';
@@ -121,4 +121,29 @@ test('overview panel lists the provinces that hold brands as drill-downs; tiles 
   // No province section without a province model (e.g. a province filter is active).
   const none = renderOverview({insight: {areas: [], brands: 0, totalBrands: 0, share: 0, pos: 0, totalPos: 0}, overview: {ranking: [], areaCount: 0, outsidePos: 0}, summary: {brands: 0, pos: 0, centers: []}, areaModel: {areas: []}, asOf: ''});
   assert.ok(!none.includes('select-province'));
+});
+
+test('the province list follows the filter just chosen: the page rebuilds the frames before it draws the panel', () => {
+  const frames = values => buildProvinceModel(filterRows(data.rows, {cohort: 'refresh', ...values, province: '', neighborhoodIds: null}), provinces);
+  const list = values => provinceRanking(frames(values)).map(p => [p.code, p.brands, p.pos]);
+  const code = name => PROVINCES.find(p => [p.name, p.en, p.th].includes(name))?.code;
+  const counted = segment => {
+    const by = new Map();
+    for (const r of filterRows(data.rows, {cohort: 'refresh'})) if ((!segment || r.segment === segment) && code(r.province)) by.set(code(r.province), [...(by.get(code(r.province)) || []), r.brand]);
+    return [...by].map(([province, brands]) => [province, new Set(brands).size, brands.length]);
+  };
+  const sorted = rows => [...rows].sort((a, b) => a[0].localeCompare(b[0]));
+  const all = list({}), some = list({segment: 'watches'});
+  assert.deepEqual(sorted(all), sorted(counted('')));
+  assert.deepEqual(sorted(some), sorted(counted('watches')), 'after a filter change every line is of that filter');
+  assert.notDeepEqual(some, all.slice(0, some.length));
+  assert.ok(some.every(([, brands, pos]) => brands > 0 && pos >= brands), 'no line at zero');
+  assert.deepEqual(provinceRanking(null), []);
+  // In the page: `update` rebuilds the model for the filters as they stand, then draws; the panel reads no other list.
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const update = app.slice(app.indexOf('function update('), app.indexOf('\n}\n', app.indexOf('function update(')));
+  const built = update.indexOf('state.provinceModel = provinceModelNow();');
+  assert.ok(built > 0 && built < update.indexOf('renderPanel('), 'the model is rebuilt before the panel is drawn');
+  assert.match(app, /const listedProvinces = \(\) => \(\$\('province'\)\.value \? \[\] : provinceRanking\(state\.provinceModel\)\);/);
+  assert.equal((app.match(/provinces: listedProvinces\(\)/g) || []).length, 1, 'every overview');
 });

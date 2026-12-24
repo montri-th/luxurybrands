@@ -1,3 +1,13 @@
+# Verification record — release 0.8.17 (2026-12-25)
+
+Contact data and service addresses out of the published files, the province list after a filter change, quotations out of the documents. No row, point, venue, logo or count changes.
+
+- `python3 -I scripts/publication_filter.py`: 4 outlets, 3 brand marks and 3 venue marks whose source is a LINE page keep their place and name the site; a telephone number is cut from the notes of 5 outlets; 39 venues, the points of 156 outlets and the building file name the CityMETER source in words. A second run changes nothing (`--check`). Field by field against 0.8.16 only links, those notes and the receipts differ.
+- `npm test` — **194/194 passed** (Node 22). `tests/publication-contact.test.js` fails on the files of 0.8.16.
+- Family checker (hub `scripts/check-new-demo.mjs`): the same three checks as before this release stay open (English, `js/trend-view.js` with its test).
+- Browser (local, Chromium, pinned MapLibre 5.6.2, no basemap tiles in this environment): a change of the filter กลุ่มแบรนด์ is followed by the panel's province list at once (Bangkok 284 → 58 outlets) — before this release the list kept the numbers of the filter before it. Store card with a withheld source at 1440 px and 393 px, venue card of a CityMETER record at 1440 px: no page error, no sideways scroll.
+- Not checked: the live page (this release is not published yet), Safari and Firefox, real map tiles.
+
 # Verification record — release 0.5 (2026-10-22)
 
 Dataset snapshot: 2026-10-21. Levels are reported separately: unit tests, rendered harness, live browser checks and live byte attestation. None of them is a blanket LDS, accessibility or market-completeness certificate. The 0.4, 0.3 and 0.2 records are kept below for continuity.
@@ -130,7 +140,7 @@ Unit 62/62; harness with stub style JSON (no tiles); live spot checks on the pub
 
 ## Release 0.8.0 (2026-11-24) — pending venue logos from the CityMETER family — local
 
-- Owner 2026-11-24 07:53 (VERBATIM): “ทำไมหลายร้านในศูนย์การค้าเราควรจะมี logo แล้ว แต่เวบเดโมไม่แสดงโลโก้ แก้ให้ครบทุก venue และตรวจใน dataset อื่นๆด้วยในเคสนี้หาวิธีแก้ที่แก้ได้ทุกที่เหมือนกัน”; continued after “Merge, publish และทำต่อ (Recommended)”.
+- At the owner's request of 2026-11-24; continued the same day.
 - `python3 -I scripts/attach-family-venue-logos.py --family <checkouts> --checked-on 2026-11-24`: 17 pending → 14 found byte-identical to the sheet's SHA-256 (filled 21 venue labels, 10 centres); still pending roast8ry.jpeg, siam-takashimaya.png, siam-kempinski.svg.
 - `npm test` 142/142 (new `tests/venue-logo-links.test.js`, 4 tests).
 - Headless Chrome on a local server (`?d=luxuryBrands&at=BKK&e=venue:035fd94c-…`): Central Ladprao shows `assets/venue-logos-family/central-ladprao.png` at 1440 px dark and 390 px light; with `data/venue-logo-links.json` blocked the notice reads “โลโก้สถานที่ที่รอโอน — สถานที่ที่โลโก้ยังรอโอนแสดงชื่ออย่างเดียว” and the venue shows its name only.

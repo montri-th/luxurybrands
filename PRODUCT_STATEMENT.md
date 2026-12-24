@@ -10,7 +10,7 @@ Winning strategy ของชุดข้อมูลนี้ เขียน�
 | Feature / dataset | Luxury Brands — ย่านและสาขาของแบรนด์หรูและ upscale street brands ในประเทศไทย |
 | รุ่นเอกสาร | 0.5 · 22 ตุลาคม 2569 (strategy เดิมจาก 0.3; 0.4 เพิ่มการมองเห็นอาคารของสถานที่เสมอ กรอบจังหวัด และ pictogram; 0.5 โลโก้สถานที่) |
 | สถานะ | Public demo รุ่น 0.5 บน GitHub Pages; ชุดข้อมูลเป็น research snapshot ไม่ใช่สำมะโนตลาด |
-| ผู้รับผิดชอบ | Landometer · CityMETER (owner: Montri) |
+| ผู้รับผิดชอบ | Landometer · CityMETER (owner: เจ้าของ) |
 | ผู้ใช้หลัก | ทีมขยายสาขาและ distributor ของแบรนด์หรู · ทีม leasing/asset ของศูนย์การค้าและโครงการ mixed-use · นักวิเคราะห์/ที่ปรึกษาด้านค้าปลีกและทำเล |
 | ชุดข้อมูลที่เกี่ยวข้อง | Shopping Center (host complexes 39 แห่ง, production API), Building (host footprints + OSM massing ผ่าน OpenFreeMap), Transit/Road (บริบท), Locale Insight (ย่านทางการของ production — ยังไม่เชื่อม) |
 | แหล่งข้อมูล / วิธี (สรุป) | official brand locators, directory ของศูนย์การค้า, แหล่งผู้ประกอบการ, หลักฐานรายสถานที่; หนึ่งรายการ = หนึ่ง brand–point-of-sale observation (บนหน้าจอเรียก “สาขา”: ร้าน เคาน์เตอร์ หรือ shop-in-shop ของแบรนด์หนึ่งในสถานที่หนึ่ง); ขอบเขตย่าน 10 แกนที่นิยามเองจากแนวถนน/คลอง/แม่น้ำ (docs/NEIGHBORHOOD_METHOD.md) |

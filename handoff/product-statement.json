@@ -3,7 +3,7 @@
   "schemaVersion": "1.3.0",
   "documentType": "product-statement",
   "productId": "citymeter-luxury-brands",
-  "productVersion": "0.8.16",
+  "productVersion": "0.8.17",
   "updatedOn": "2026-10-22",
   "humanDocument": "../PRODUCT_STATEMENT.md",
   "standard": "Product Brief — CityMETER v6 §1.6.3 metadata block; Master Brand Brief v0.5.3 §7.2 / §3.7",
@@ -236,7 +236,7 @@
     {
       "name": "CityMETER Shopping Center API",
       "owner": "Landometer",
-      "url_or_reference": "https://landometer.com/api/v2/citymeter-v3/shopping-center",
+      "url_or_reference": "https://landometer.com/v3/citymeter?d=shoppingCenter",
       "data_type": "derived"
     },
     {

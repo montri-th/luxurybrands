@@ -1,7 +1,7 @@
 /**
  * Venue presence on original building footprints and CityMETER building parts.
  * Source semantics: CityMETER production CmDatasetBuilding3dPlugin (baseM/topM;
- * 3 m display fallback), https://landometer.com/api/v2/citymeter-v3/building.
+ * 3 m display fallback), the CityMETER production building layer.
  * Original polygons © OpenStreetMap contributors, ODbL 1.0:
  * https://www.openstreetmap.org/copyright
  * No generated footprints, nearest-building joins, sales or measured-height claims.

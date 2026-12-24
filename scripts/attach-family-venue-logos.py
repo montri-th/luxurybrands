@@ -3,8 +3,7 @@
 
   python3 -I scripts/attach-family-venue-logos.py --family <dir holding the demo checkouts> --checked-on YYYY-MM-DD
 
-Owner 2026-11-24 07:53, VERBATIM: “ทำไมหลายร้านในศูนย์การค้าเราควรจะมี logo แล้ว แต่เวบเดโมไม่แสดงโลโก้ แก้ให้ครบทุก venue
-และตรวจใน dataset อื่นๆด้วยในเคสนี้หาวิธีแก้ที่แก้ได้ทุกที่เหมือนกัน”. Since 22 Oct 2026 the registry (data/venue-logos.json,
+At the owner's request of 2026-11-24. Since 22 Oct 2026 the registry (data/venue-logos.json,
 sheet tab 10_VENUE_LOGOS) has held 17 files “pending transfer”, each named with the SHA-256 the sheet recorded. The shared kit
 (scripts/logo-kit/citymeter_logos.py, VenuePool.by_sha, citymeter-logos 1.1.0) finds the family's copy of a file by that
 SHA-256 — the same bytes the sheet names, nothing matched by name. This writes data/venue-logo-links.json ({meta, assets,

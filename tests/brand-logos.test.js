@@ -133,3 +133,14 @@ test('private, executable, external-sprite, and malformed catalog references can
   for (const brand of bad) assert.equal(brandLogoMarkup(brand.name), '');
   assert.equal(getBrandLogo('https://evil.example/logo.svg'), null);
 });
+
+test('a source page whose own address carries a contact detail is named by its site: the logo stays, no link is kept', () => {
+  const record = fixture('held', 'Held', {sourceURL: undefined, sourceSite: 'example.org', sourceWithheld: 'line_id'});
+  assert.equal(configureBrandLogos({brands: [record]}, ['Held']).matchedBrands, 1);
+  assert.deepEqual([getBrandLogo('Held').sourceSite, getBrandLogo('Held').sourceURL], ['example.org', null]);
+  assert.equal(configureBrandLogos({brands: [{...record, sourceWithheld: undefined}]}, ['Held']).matchedBrands, 0, 'a record without a source page and without a reason is refused');
+  const withheld = catalog.brands.filter(b => b.sourceWithheld);
+  assert.equal(withheld.length, 3);
+  configureBrandLogos(catalog, rows);
+  for (const b of withheld) assert.ok(!b.sourceURL && b.sourceSite, b.id);
+});

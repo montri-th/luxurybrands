@@ -6,7 +6,10 @@
   "rule": "A file the registry lists as pending transfer is taken from the CityMETER demo family only when its bytes equal the SHA-256 the sheet recorded; it fills only the venue labels and centres the registry ties to that logo key",
   "rights": "การรวบรวมไฟล์ไม่ใช่ใบอนุญาตเครื่องหมายการค้า สิทธิ์ยังเป็นของเจ้าของ; shown only to identify the venue of observed stores",
   "inputs": {
-   "registrySha256": "e967ca7e3f394244facaa50c49da4b017c1ced85fd37841b92727c7b0b8ae9a2"
+   "registrySha256": "41f294dc43d1ac9d139125866d6322d8ed5dd0d1511aad9d401bdaef4bfca11c",
+   "builtFrom": {
+    "registrySha256": "e967ca7e3f394244facaa50c49da4b017c1ced85fd37841b92727c7b0b8ae9a2"
+   }
   },
   "pool": {
    "kit": "citymeter-logos 1.1.0",

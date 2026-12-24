@@ -7,11 +7,15 @@ from the research manifest 00_venue_logo_manifest.json (sheet tab 10_VENUE_LOGOS
 Every file is verified against the manifest sha256 before it is copied (unchanged bytes). The UI backing
 colour per mark is derived from the artwork (PIL for PNG/JPEG, a headless Chromium render for SVG):
 transparent marks get the LDS surface-soft stone #E5E9E6, light/white transparent marks the dark #182327,
-opaque files keep their own background (#FFFFFF). Collecting the files is not a trademark licence.
+opaque files keep their own background (#FFFFFF). Collecting the files is not a trademark licence. A source page whose
+own address carries a contact detail is named by its site (scripts/publication_filter.py).
 """
 import hashlib, json, re, shutil, sys
 from pathlib import Path
 from urllib.parse import urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from publication_filter import clean  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / 'assets' / 'venue-logos'
@@ -121,8 +125,8 @@ def main(manifest_path, files_dir):
                  'notes': m.get('notes', '')},
         'assets': assets, 'venues': venues, 'centers': centers, 'issues': issues,
     }
-    (ROOT / 'data' / 'venue-logos.json').write_text(json.dumps(registry, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    (ROOT / 'assets' / 'venue-logos-manifest.json').write_text(json.dumps({'checkedOn': m['checked_on'], 'source': registry['meta']['registry'], 'status': registry['meta']['status'], 'files': manifest_files, 'pending': pending, 'issues': issues}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    (ROOT / 'data' / 'venue-logos.json').write_text(json.dumps(clean(registry, 'data/venue-logos.json'), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    (ROOT / 'assets' / 'venue-logos-manifest.json').write_text(json.dumps(clean({'checkedOn': m['checked_on'], 'source': registry['meta']['registry'], 'status': registry['meta']['status'], 'files': manifest_files, 'pending': pending, 'issues': issues}, 'assets/venue-logos-manifest.json'), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(f'assets {len(assets)} of {len(m["assets"])}, venues {len(venues)} ({sum(1 for v in venues if v["key"])} with a logo), centers {len(centers)} ({sum(1 for c in centers if c["key"])} with a logo), pending {len(pending)}, issues {len(issues)}')
     for a in assets: print(f'  {a["file"]:48} {a["background"]} {a["width"]}x{a["height"]} {a["mime"]}')
 

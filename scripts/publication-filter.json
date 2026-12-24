@@ -1,0 +1,10 @@
+{
+  "about": "What scripts/publication_filter.py reads in this repository, and what it leaves out besides contact data and service addresses.",
+  "files": ["data/*.json", "data/*.geojson", "assets/*-manifest.json"],
+  "countsIn": {"file": "data/luxury.json", "key": "meta"},
+  "stamps": [
+    {"file": "data/venue-logo-links.json", "at": "meta.inputs.registrySha256", "of": "data/venue-logos.json"},
+    {"file": "assets/brand-logos-manifest.json", "at": "outputs.1.sha256", "of": "data/brand-logos.json"}
+  ],
+  "assetManifest": "assets/manifest.json"
+}

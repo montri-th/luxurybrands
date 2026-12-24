@@ -168,7 +168,8 @@
    "sha256": "45edcb7d24732ff46e433be271c982d680588bc5b8f071fca63088e927c7824b",
    "bytes": 7480,
    "logoKey": "VL-45edcb7d24732ff4",
-   "sourcePage": "https://page.line.me/424smzdz",
+   "sourceSite": "page.line.me",
+   "sourceWithheld": "line_id",
    "assetURL": "https://profile.line-scdn.net/0hzDLCttINJWtxOjl8e-JaPE1_KwYGFCMjCV1oC1Y7eggOAzI7RV06BV09KQ5dX2E1RA45WF06eglb/preview",
    "status": "downloaded_official",
    "checkedOn": "2026-10-22"
@@ -208,7 +209,8 @@
    "sha256": "4224f1181abdf19c762133eaec9f0cb1cb8204f64625c909747982e40d615db7",
    "bytes": 6641,
    "logoKey": "VL-4224f1181abdf19c",
-   "sourcePage": "https://page.line.me/776txukp",
+   "sourceSite": "page.line.me",
+   "sourceWithheld": "line_id",
    "assetURL": "https://profile.line-scdn.net/0hKdhXDl2PFEtVIQhcX7FrHGlkGiYiDxIDLU8JKnUpSnt9RlIUahRSeid1SHx_EAQVa05ceXFyQitw/preview",
    "status": "downloaded_official",
    "checkedOn": "2026-10-22"
@@ -218,7 +220,8 @@
    "sha256": "8d0862e76043aca6bb439862bd43a455920f0697d364e7fb8663c208e6082028",
    "bytes": 7095,
    "logoKey": "VL-8d0862e76043aca6",
-   "sourcePage": "https://page.line.me/713peczi",
+   "sourceSite": "page.line.me",
+   "sourceWithheld": "line_id",
    "assetURL": "https://profile.line-scdn.net/0h9D8fqmJBZmsFH3p8D74ZPDlaaAZyMWAjfX4tWnJKbAt6fCJqai5-WXQePl8rLiQ0Oy4hBHQXP1J6/preview",
    "status": "downloaded_official",
    "checkedOn": "2026-10-22"
