@@ -128,6 +128,12 @@ export function installNeighborhoodLabels(map, container, options = {}) {
   return installAreaLabels(map, container, {className: 'neighborhood-label', hostId: 'neighborhood-labels', hostLabel: 'ย่านบนแผนที่', minZoom: 11.5, maxZoom: Infinity, verb: 'กดเพื่อสำรวจย่าน', ...options});
 }
 
+/**
+ * The areas that get a label: those that hold an outlet in the rows on view (every filter and the search applied), and the
+ * selected area. An area at zero keeps its zero colour on the map and gets no label: a map of “0” badges says nothing.
+ */
+export const labelledAreas = (areas, selectedId = '') => areas.filter(a => a.pos > 0 || a.id === selectedId);
+
 export function installAreaLabels(map, container, {onSelect, reservedBottom = () => 0, className = 'area-label', hostId = 'area-labels', hostLabel = 'พื้นที่บนแผนที่', minZoom = 0, maxZoom = Infinity, verb = 'กดเพื่อสำรวจ', detailZoomClass = true} = {}) {
   const host = document.createElement('div');
   host.id = hostId;
@@ -170,7 +176,7 @@ export function installAreaLabels(map, container, {onSelect, reservedBottom = ()
   function update(areas, {selectedId = '', visible = true, LngLatBounds} = {}) {
     host.replaceChildren();
     labels = [];
-    for (const a of areas) {
+    for (const a of labelledAreas(areas, selectedId)) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `${className} is-${a.state}${a.id === selectedId ? ' is-selected' : ''}${a.quiet ? ' is-quiet' : ''}`;
