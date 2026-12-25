@@ -7,24 +7,24 @@ const data=JSON.parse(readFileSync(new URL('../data/luxury.json',import.meta.url
 const current=filterRows(data.rows,{cohort:'refresh'});
 const topIds=[
  '49b5afdc-2436-48bc-8a89-007ac5541d98',
- 'a574110c-d856-40fd-a3e6-d3c42c00cd3d',
  'b5d400a8-a9bb-4d2b-ac51-fab752313a21',
+ 'a574110c-d856-40fd-a3e6-d3c42c00cd3d',
 ];
 
-test('default first insight counts 73 unique brands in 120 of 345 selected POS',()=>{
+test('default first insight counts 108 unique brands in 176 of 843 selected POS',()=>{
  const first=summarizeFirstInsight(current,data.centers);
  assert.deepEqual(first.centerIds,topIds);
  assert.deepEqual(first.centers.map(c=>[c.name,c.brands,c.pos]),[
-  ['Siam Paragon',52,55],['ICONSIAM',33,33],['Central Embassy',32,32],
+  ['Siam Paragon',80,84],['Central Embassy',47,47],['ICONSIAM',42,45],
  ]);
- assert.equal(first.brands,73);
- assert.equal(first.totalBrands,113);
- assert.equal(first.share,73/113*100);
- assert.equal(first.pos,120);
- assert.equal(first.totalPos,345);
+ assert.equal(first.brands,108);
+ assert.equal(first.totalBrands,149);
+ assert.equal(first.share,108/149*100);
+ assert.equal(first.pos,176);
+ assert.equal(first.totalPos,843);
 });
 
-test('multi-center action selects the same 120 rows, brands and mapped feature identities',()=>{
+test('multi-center action selects the same 176 rows, brands and mapped feature identities',()=>{
  const first=summarizeFirstInsight(current,data.centers);
  const selected=filterRows(data.rows,{cohort:'refresh',mallIds:new Set(first.centerIds)});
  assert.equal(selected.length,first.pos);
@@ -54,7 +54,7 @@ test('center Set intersects cohort, search, segment and individual-center filter
  assert(selected.every(r=>ids.has(r.mallId)&&r.brand==='Rolex'&&r.segment==='watches'));
  assert.equal(summarizeFirstInsight(selected,data.centers).brands,1);
  const one=filterRows(data.rows,{cohort:'refresh',mallIds:ids,mallId:topIds[0]});
- assert.equal(one.length,55);
+ assert.equal(one.length,84);
  assert.deepEqual(filterRows(data.rows,{mallIds:new Set()}),[]);
  const excludedCenter=data.centers.find(c=>!ids.has(c.id));
  assert.deepEqual(filterRows(data.rows,{mallIds:ids,mallId:excludedCenter.id}),[]);
@@ -85,7 +85,7 @@ test('no matched center keeps selected denominators instead of implying no brand
  assert.equal(first.totalBrands,new Set(withoutHost.map(r=>r.brand)).size);
  assert.equal(first.totalPos,withoutHost.length);
  const missingRegistry=summarizeFirstInsight(current,[]);
- assert.equal(missingRegistry.totalPos,345);
+ assert.equal(missingRegistry.totalPos,843);
  assert.equal(missingRegistry.centers.length,0);
 });
 

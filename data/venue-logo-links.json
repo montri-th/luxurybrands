@@ -2,49 +2,44 @@
  "meta": {
   "schemaVersion": "1",
   "kit": "citymeter-logos 1.1.0",
-  "checkedOn": "2026-11-24",
+  "checkedOn": "2026-12-25",
   "rule": "A file the registry lists as pending transfer is taken from the CityMETER demo family only when its bytes equal the SHA-256 the sheet recorded; it fills only the venue labels and centres the registry ties to that logo key",
   "rights": "การรวบรวมไฟล์ไม่ใช่ใบอนุญาตเครื่องหมายการค้า สิทธิ์ยังเป็นของเจ้าของ; shown only to identify the venue of observed stores",
   "inputs": {
-   "registrySha256": "e967ca7e3f394244facaa50c49da4b017c1ced85fd37841b92727c7b0b8ae9a2"
+   "registrySha256": "41f294dc43d1ac9d139125866d6322d8ed5dd0d1511aad9d401bdaef4bfca11c"
   },
+  "registerRule": "A mall the registry does not list takes the logo the other demos show for the same id of the CityMETER · Shopping Center register: one artwork with one role, else none",
   "pool": {
    "kit": "citymeter-logos 1.1.0",
    "files": 264,
-   "venues": 163,
+   "venues": 164,
    "sources": {
     "shoppingcenter": {
-     "commit": "75c1733e2b7a6f0a40ac0ff8454ed671ba4f76c3",
-     "files": 113,
-     "links": 118,
+     "commit": "c41516499eead8774380ab4fda3312cf6bd309cc",
+     "files": 114,
+     "links": 119,
      "issues": 0
     },
     "camera": {
-     "commit": "f38d405386415795144b3214b97be1a0e1432ca3",
-     "files": 22,
+     "commit": "48ce1bfacf0921248c8c4bbbb7b8f2eea15fd9a8",
+     "files": 21,
      "links": 105,
      "issues": 0
     },
-    "luxurybrands": {
-     "commit": "1496b942e8453c6de44019591672bcf8890dcb92",
-     "files": 2,
-     "links": 29,
-     "issues": 0
-    },
     "fitness": {
-     "commit": "43ab27fc14e8681b285e7f555131bb107c0680a1",
+     "commit": "55e9600d24dfc32f2282ff25ab5b967f632d29d6",
      "files": 20,
      "links": 57,
      "issues": 0
     },
     "grocery": {
-     "commit": "549be8969a89335ef8b769ef28aa124099fd5fdb",
+     "commit": "e1553c94f3ce273c47735e6ec746fc1da3e3697f",
      "files": 34,
      "links": 0,
      "issues": 0
     },
     "restaurant": {
-     "commit": "8ed9b4b5cb1854ce943130c6232489cab393a22e",
+     "commit": "a019ef1dfedb1eaaeb9a298fc4f929d4e55956ad",
      "files": 73,
      "links": 0,
      "issues": 0
@@ -55,7 +50,10 @@
    "pending": 17,
    "found": 14,
    "venues": 21,
-   "centers": 10
+   "centers": 10,
+   "registerFiles": 27,
+   "registerCenters": 40,
+   "registerWithout": 23
   },
   "stillPending": [
    "roast8ry.jpeg",
@@ -296,5 +294,699 @@
   "c0635338-fd5c-4b40-9a49-07912d5721d3": "VL-7237b47ac4bd7f68",
   "cd0c5a6e-df8d-4452-893d-bc0a5cb8ad31": "VL-70d16b7422c4464d",
   "f1573264-f8b1-49f4-ac31-f5dff57e439c": "VL-7d4d4aebc089a1fd"
+ },
+ "register": {
+  "sprite": {
+   "file": "assets/venue-logos-register.svg",
+   "sha256": "55bc3d2dcbbf412920e695188985a44434b7b2debd47dd13b1060d492e80242b",
+   "bytes": 350347
+  },
+  "assets": [
+   {
+    "key": "VL-120ac8d74a86a012",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-120ac8d74a86a012",
+    "mime": "image/png",
+    "bytes": 4206,
+    "sha256": "120ac8d74a86a0123b4a39b29110fc9ee128dcf6d1f154db424f5264c91e6598",
+    "width": 197,
+    "height": 56,
+    "background": "#E5E9E6",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/union-mall.png"
+   },
+   {
+    "key": "VL-27246fa82872e4f6",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-27246fa82872e4f6",
+    "mime": "image/png",
+    "bytes": 10368,
+    "sha256": "27246fa82872e4f6bcc0527c950c6935b0c6a292dab79cfeb6dfd88bff8f2f68",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-chonburi.png"
+   },
+   {
+    "key": "VL-27d8f3562a7d8e4c",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-27d8f3562a7d8e4c",
+    "mime": "image/png",
+    "bytes": 9374,
+    "sha256": "27d8f3562a7d8e4c29c6a303329cbfd0c2eb3b6835a723f1d214d260a5051c84",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-suratthani.png"
+   },
+   {
+    "key": "VL-2b255adc23d3247f",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-2b255adc23d3247f",
+    "mime": "image/svg+xml",
+    "bytes": 3884,
+    "sha256": "2b255adc23d3247f7259d94e66fcc78af5794ba03f2e084c0308ac4f3093d2fc",
+    "width": 304,
+    "height": 57,
+    "background": "#E5E9E6",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-nakhon-sawan.svg"
+   },
+   {
+    "key": "VL-2c74555b81bc3894",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-2c74555b81bc3894",
+    "mime": "image/png",
+    "bytes": 8125,
+    "sha256": "2c74555b81bc38943c1dd49d7e792172442eea2f683fe425222b73f929910469",
+    "width": 500,
+    "height": 142,
+    "background": "#E5E9E6",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/terminal21-pattaya.png"
+   },
+   {
+    "key": "VL-2d5edcb653d30fd4",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-2d5edcb653d30fd4",
+    "mime": "image/jpeg",
+    "bytes": 11380,
+    "sha256": "2d5edcb653d30fd4234305052809fc198a226571ba9b8f9710aa6c33112a6e99",
+    "width": 200,
+    "height": 200,
+    "background": "#FFFFFF",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/mall-korat.jpeg"
+   },
+   {
+    "key": "VL-32cf4514fed3360c",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-32cf4514fed3360c",
+    "mime": "image/png",
+    "bytes": 1850,
+    "sha256": "32cf4514fed3360c0f8fd8b3bb8773cb1ab2e2985b74590cf00fd48c7d0e4fe0",
+    "width": 109,
+    "height": 59,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/platinum-mall.png"
+   },
+   {
+    "key": "VL-5e4716d582687257",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-5e4716d582687257",
+    "mime": "image/svg+xml",
+    "bytes": 9583,
+    "sha256": "5e4716d582687257c83f134ed4e771b15b1315dc2b394daa7660c5126f767496",
+    "width": 160,
+    "height": 80,
+    "background": "#182327",
+    "sourcePage": "https://seaconsquare.com/",
+    "from": "camera",
+    "sourcePath": "assets/venue-logos/5e4716d582687257.svg"
+   },
+   {
+    "key": "VL-65108860287355cd",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-65108860287355cd",
+    "mime": "image/png",
+    "bytes": 11821,
+    "sha256": "65108860287355cd89937215decd3b0f3816393837ee7399216815b171f44e22",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-rayong.png"
+   },
+   {
+    "key": "VL-7e4917bb38535b17",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-7e4917bb38535b17",
+    "mime": "image/png",
+    "bytes": 9332,
+    "sha256": "7e4917bb38535b17762639ece16922705ac90b1c581fa495fe240bcae90b7663",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-phitsanulok.png"
+   },
+   {
+    "key": "VL-8e348311ce7f2c40",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-8e348311ce7f2c40",
+    "mime": "image/png",
+    "bytes": 7237,
+    "sha256": "8e348311ce7f2c40025ff11c1f9fc8bdaaa36668261a337bebe58893edb5a2e0",
+    "width": 384,
+    "height": 105,
+    "background": "#E5E9E6",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/terminal21-asok.png"
+   },
+   {
+    "key": "VL-97c53ca279a2aea1",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-97c53ca279a2aea1",
+    "mime": "image/svg+xml",
+    "bytes": 9842,
+    "sha256": "97c53ca279a2aea1fc81b2136712fa5b5ed11baa1c9202da9368151482f42801",
+    "width": 240,
+    "height": 120,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/seacon-bangkae.svg"
+   },
+   {
+    "key": "VL-a398f7f941968e7f",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-a398f7f941968e7f",
+    "mime": "image/png",
+    "bytes": 11345,
+    "sha256": "a398f7f941968e7f9048982d295ecb7de8a4d29f224c28a5fc9c52985e59282c",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-lampang.png"
+   },
+   {
+    "key": "VL-aa091822ffce94a3",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-aa091822ffce94a3",
+    "mime": "image/png",
+    "bytes": 10851,
+    "sha256": "aa091822ffce94a33abea054447be874b48e94221619300058e2ba2e461b02d8",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-chiangrai.png"
+   },
+   {
+    "key": "VL-abf7da9ebfec600a",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-abf7da9ebfec600a",
+    "mime": "image/svg+xml",
+    "bytes": 10545,
+    "sha256": "abf7da9ebfec600ada11a96c696445fd52250ca16b060b027f6607312755ab5a",
+    "width": 388,
+    "height": 66,
+    "background": "#E5E9E6",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-nakhon-pathom.svg"
+   },
+   {
+    "key": "VL-aca01da96ad2787b",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-aca01da96ad2787b",
+    "mime": "image/png",
+    "bytes": 11921,
+    "sha256": "aca01da96ad2787b6e0c6b3de91fe47fc701ca144508c5ea077489e69be740cb",
+    "width": 551,
+    "height": 612,
+    "background": "#E5E9E6",
+    "sourcePage": "https://www.centralretail.com/en/brands/115/robinson-lifestyle",
+    "from": "camera",
+    "sourcePath": "assets/venue-logos/aca01da96ad2787b.png"
+   },
+   {
+    "key": "VL-b6325adda59668cc",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-b6325adda59668cc",
+    "mime": "image/png",
+    "bytes": 9729,
+    "sha256": "b6325adda59668cc09ec4b57965f77548e3ebc620f7fc91ea17236342bceb659",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-ubon.png"
+   },
+   {
+    "key": "VL-baecd294f090e923",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-baecd294f090e923",
+    "mime": "image/png",
+    "bytes": 21605,
+    "sha256": "baecd294f090e9230303be429166d60e89b39aa2db33d01cee1f17d3ebc4c9d9",
+    "width": 443,
+    "height": 124,
+    "background": "#E5E9E6",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/terminal21-rama3.png"
+   },
+   {
+    "key": "VL-bce9861b01941e1e",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-bce9861b01941e1e",
+    "mime": "image/png",
+    "bytes": 8329,
+    "sha256": "bce9861b01941e1e5e5f780aad85c9f82ccb013ec7716a379d60aae2e73cbfa9",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-hatyai.png"
+   },
+   {
+    "key": "VL-bf56403c653a14f8",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-bf56403c653a14f8",
+    "mime": "image/png",
+    "bytes": 7543,
+    "sha256": "bf56403c653a14f82c29d60026129c2be38f075085ac864fd5d0b157de2ac7d9",
+    "width": 1196,
+    "height": 84,
+    "background": "#E5E9E6",
+    "sourcePage": "https://www.futurepark.co.th/",
+    "from": "camera",
+    "sourcePath": "assets/venue-logos/bf56403c653a14f8.png"
+   },
+   {
+    "key": "VL-dd9c95604293dff7",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-dd9c95604293dff7",
+    "mime": "image/png",
+    "bytes": 10040,
+    "sha256": "dd9c95604293dff78e1607dd180771dcc5765c50bf469d231e954a5d02d114d9",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "https://shoppingcenter.centralpattana.co.th/branch/central-nakhon-si/",
+    "from": "camera",
+    "sourcePath": "assets/venue-logos/dd9c95604293dff7.png"
+   },
+   {
+    "key": "VL-df59be36733d2383",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-df59be36733d2383",
+    "mime": "image/png",
+    "bytes": 14334,
+    "sha256": "df59be36733d23835348152ed05289100dc69f1c7c80dd2ef8c249879219904c",
+    "width": 1086,
+    "height": 435,
+    "background": "#E5E9E6",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/silom-edge.png"
+   },
+   {
+    "key": "VL-e3e5f7bc9461c59d",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-e3e5f7bc9461c59d",
+    "mime": "image/svg+xml",
+    "bytes": 7844,
+    "sha256": "e3e5f7bc9461c59d44768dd7584117625cf10e7c1a49c0f3f4dbbb89a6d33645",
+    "width": 306,
+    "height": 118,
+    "background": "#E5E9E6",
+    "sourcePage": "https://www.centralkhonkaencampus.com/en",
+    "from": "camera",
+    "sourcePath": "assets/venue-logos/e3e5f7bc9461c59d.svg"
+   },
+   {
+    "key": "VL-e58054ac6d586e5d",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-e58054ac6d586e5d",
+    "mime": "image/svg+xml",
+    "bytes": 7183,
+    "sha256": "e58054ac6d586e5d8b7817feee71405d65b1332574e8250f1a031c731f325937",
+    "width": 300,
+    "height": 57,
+    "background": "#E5E9E6",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/mbk-center.svg"
+   },
+   {
+    "key": "VL-ec32d46869918c89",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-ec32d46869918c89",
+    "mime": "image/png",
+    "bytes": 10328,
+    "sha256": "ec32d46869918c895019ca46b8d380ae0d74f63e1aad9b7a58bf5773d5f0d1f1",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-khonkaen.png"
+   },
+   {
+    "key": "VL-fa30b03f8494a745",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-fa30b03f8494a745",
+    "mime": "image/png",
+    "bytes": 11969,
+    "sha256": "fa30b03f8494a74504243e21e7f6b49aa43c04b6feae91deb8e43faa895c00f7",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-chiangmai-airport.png"
+   },
+   {
+    "key": "VL-ffc18a96ed5c9ca6",
+    "file": "assets/venue-logos-register.svg",
+    "symbol": "VL-ffc18a96ed5c9ca6",
+    "mime": "image/png",
+    "bytes": 9524,
+    "sha256": "ffc18a96ed5c9ca6ed192af50015b2660f87ad99b7ea0350a2cbb5a9238ffda9",
+    "width": 800,
+    "height": 251,
+    "background": "#182327",
+    "sourcePage": "",
+    "from": "shoppingcenter",
+    "sourcePath": "assets/venue-logos/central-samui.png"
+   }
+  ],
+  "centers": [
+   {
+    "id": "SC-000426",
+    "key": "VL-120ac8d74a86a012",
+    "role": "venue_specific",
+    "name": "Union Mall",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-000710",
+    "key": "VL-68ef52be5690270f",
+    "role": "shared_chain_banner",
+    "name": "The Mall Lifestore Tha Phra",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-001077",
+    "key": "VL-df59be36733d2383",
+    "role": "venue_specific",
+    "name": "Silom Edge",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-001223",
+    "key": "VL-400861c42cc8af00",
+    "role": "venue_specific",
+    "name": "Siam Square One",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-001243",
+    "key": "VL-51f8f7184a83ddaf",
+    "role": "venue_specific",
+    "name": "Siam Discovery",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-001299",
+    "key": "VL-e58054ac6d586e5d",
+    "role": "venue_specific",
+    "name": "MBK Center",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-001360",
+    "key": "VL-5e4716d582687257",
+    "role": "venue_specific",
+    "name": "Seacon Square Srinakarin",
+    "from": "camera"
+   },
+   {
+    "id": "SC-001469",
+    "key": "VL-97c53ca279a2aea1",
+    "role": "venue_specific",
+    "name": "Seacon Bangkae",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-001576",
+    "key": "VL-32cf4514fed3360c",
+    "role": "venue_specific",
+    "name": "The Platinum Fashion Mall",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-001783",
+    "key": "VL-8e348311ce7f2c40",
+    "role": "venue_specific",
+    "name": "Terminal21 Asok",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-002835",
+    "key": "VL-ec32d46869918c89",
+    "role": "venue_specific",
+    "name": "Central Khonkaen",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-002950",
+    "key": "VL-e3e5f7bc9461c59d",
+    "role": "venue_specific",
+    "name": "Central Khonkaen Campus",
+    "from": "camera"
+   },
+   {
+    "id": "SC-003895",
+    "key": "VL-27246fa82872e4f6",
+    "role": "venue_specific",
+    "name": "Central Chonburi",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-005123",
+    "key": "VL-1b39cffe4ab6c770",
+    "role": "venue_specific",
+    "name": "Central Salaya",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-005210",
+    "key": "VL-abf7da9ebfec600a",
+    "role": "venue_specific",
+    "name": "Central Nakhon Pathom",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-005612",
+    "key": "VL-2d5edcb653d30fd4",
+    "role": "venue_specific",
+    "name": "The Mall Korat",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-005868",
+    "key": "VL-dd9c95604293dff7",
+    "role": "venue_specific",
+    "name": "Central Nakhon Si",
+    "from": "camera"
+   },
+   {
+    "id": "SC-006188",
+    "key": "VL-2b255adc23d3247f",
+    "role": "venue_specific",
+    "name": "Central Nakhon Sawan",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-007290",
+    "key": "VL-bf56403c653a14f8",
+    "role": "parent_complex",
+    "name": "Future Park & Zpell",
+    "from": "camera"
+   },
+   {
+    "id": "SC-008771",
+    "key": "VL-7e4917bb38535b17",
+    "role": "venue_specific",
+    "name": "Central Phitsanulok",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-010265",
+    "key": "VL-65108860287355cd",
+    "role": "venue_specific",
+    "name": "Central Rayong",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-011214",
+    "key": "VL-a398f7f941968e7f",
+    "role": "venue_specific",
+    "name": "Central Lampang",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-011757",
+    "key": "VL-bce9861b01941e1e",
+    "role": "venue_specific",
+    "name": "Central Hatyai",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-012208",
+    "key": "VL-f219ca8874ce865a",
+    "role": "venue_specific",
+    "name": "Central Village Bangkok Luxury Outlet",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-013641",
+    "key": "VL-27d8f3562a7d8e4c",
+    "role": "venue_specific",
+    "name": "Central Suratthani",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-014972",
+    "key": "VL-b6325adda59668cc",
+    "role": "venue_specific",
+    "name": "Central Ubon",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-015253",
+    "key": "VL-aa091822ffce94a3",
+    "role": "venue_specific",
+    "name": "Central Chiangrai",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-015770",
+    "key": "VL-fa30b03f8494a745",
+    "role": "venue_specific",
+    "name": "Central Chiangmai Airport",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-C0053",
+    "key": "VL-aca01da96ad2787b",
+    "role": "shared_chain_banner",
+    "name": "Robinson Lopburi",
+    "from": "camera"
+   },
+   {
+    "id": "SC-C0055",
+    "key": "VL-aca01da96ad2787b",
+    "role": "shared_chain_banner",
+    "name": "Robinson Saraburi",
+    "from": "camera"
+   },
+   {
+    "id": "SC-C0059",
+    "key": "VL-aca01da96ad2787b",
+    "role": "shared_chain_banner",
+    "name": "Robinson Kanchanaburi",
+    "from": "camera"
+   },
+   {
+    "id": "SC-C0355",
+    "key": "VL-2c74555b81bc3894",
+    "role": "venue_specific",
+    "name": "Terminal21 Pattaya",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-C0390",
+    "key": "VL-aca01da96ad2787b",
+    "role": "shared_chain_banner",
+    "name": "Robinson Prachin Buri",
+    "from": "camera"
+   },
+   {
+    "id": "SC-C0450",
+    "key": "VL-baecd294f090e923",
+    "role": "venue_specific",
+    "name": "Terminal21 Rama3",
+    "from": "shoppingcenter"
+   },
+   {
+    "id": "SC-C0514",
+    "key": "VL-aca01da96ad2787b",
+    "role": "shared_chain_banner",
+    "name": "Robinson Chanthaburi",
+    "from": "camera"
+   },
+   {
+    "id": "SC-C0675",
+    "key": "VL-aca01da96ad2787b",
+    "role": "shared_chain_banner",
+    "name": "Robinson Ratchaburi",
+    "from": "camera"
+   },
+   {
+    "id": "SC-C2443",
+    "key": "VL-aca01da96ad2787b",
+    "role": "shared_chain_banner",
+    "name": "Robinson Trang",
+    "from": "camera"
+   },
+   {
+    "id": "SC-C2661",
+    "key": "VL-aca01da96ad2787b",
+    "role": "shared_chain_banner",
+    "name": "Robinson Roi Et",
+    "from": "camera"
+   },
+   {
+    "id": "SC-C3031",
+    "key": "VL-aca01da96ad2787b",
+    "role": "shared_chain_banner",
+    "name": "Robinson Sakon Nakhon",
+    "from": "camera"
+   },
+   {
+    "id": "SC-C3650",
+    "key": "VL-ffc18a96ed5c9ca6",
+    "role": "venue_specific",
+    "name": "Central Samui",
+    "from": "shoppingcenter"
+   }
+  ],
+  "without": [
+   "SC-000514",
+   "SC-001236",
+   "SC-001440",
+   "SC-003690",
+   "SC-008955",
+   "SC-009296",
+   "SC-012178",
+   "SC-015898",
+   "SC-015907",
+   "SC-C0057",
+   "SC-C0064",
+   "SC-C0252",
+   "SC-C0288",
+   "SC-C0399",
+   "SC-C0871",
+   "SC-C1527",
+   "SC-C2584",
+   "VN-0c443188942a29",
+   "VN-81603d67e7a34a",
+   "VN-84729ea268d764",
+   "VN-c51362c077608f",
+   "VN-e08c399f3164d8",
+   "VN-ea2a93d5fd90a5"
+  ]
  }
 }

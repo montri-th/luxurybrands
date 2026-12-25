@@ -1,23 +1,25 @@
 /**
- * Analytical scale used by the neighborhood layer and the mix matrix.
+ * Analytical scale used by the neighborhood layer, the province frames, the ranking bars and the mix matrix.
  *
  * Family: LDS 0.9.7 `count` (sequential, totals — not a rate or density).
  * Source: machine.analyticalScales.scales[scaleId="count"], scaleVersion
  * 4ff5c1fb4be71ecd13c48685b38371b528bcd4ce369ce964a75354c2eb4d0980.
- * DATAVIZ-02/03: the exact approved light LUT is consumed unchanged on both
- * themes; class indices are round(i × 40 / (n − 1)); no interpolation here.
+ * DATAVIZ-02/03: the approved light 41-sample LUT is consumed unchanged on both themes; nothing is interpolated here.
  *
- * The consumer (this module) declares the classification method:
- * five equal-interval classes over [1, max] of the current selection, with
- * integer thresholds. Zero is a measured fact (EVID-05 `measured_zero`), never
- * a class of the ramp, and areas without a defined boundary are `out_of_scope`.
+ * All 41 samples, by rank (the demo family's rule; the method of CityMETER · Shopping Center and CityMETER · Commercial
+ * District): the colour of a value is the LUT sample of its rank among the measured nonzero values being read (the
+ * neighborhoods, provinces or matrix cells on screen). Equal values share one sample; the highest value closes the ramp;
+ * the map, the legend, the lists and the charts read the same `levels`. Since release 0.9.0: with 39 provinces and one of
+ * them holding every brand, five equal steps painted 37 provinces the same.
+ * Zero is a measured fact (sample 0 + the zero outline, EVID-05 `measured_zero`), never a level; an area outside the
+ * defined set is `out_of_scope` and gets no data colour; a missing value is `no_data`, never zero.
  */
 export const COUNT_SCALE = Object.freeze({
   scaleId: 'count',
   kind: 'sequential',
-  unit: 'แบรนด์ไม่ซ้ำ',
+  unit: 'แบรนด์',
   labelTh: 'จำนวนรวม',
-  anchors: ['#F4F0E7', '#7DBAC0', '#213E70'],
+  anchors: Object.freeze(['#F4F0E7', '#7DBAC0', '#213E70']),
   lut: Object.freeze([
     '#F4F0E7', '#EEEDE5', '#E8EBE3', '#E3E8E1', '#DDE5DF', '#D7E3DD', '#D1E0DB', '#CBDDD9',
     '#C5DAD7', '#C0D8D6', '#BAD5D4', '#B4D2D2', '#AED0D0', '#A8CDCE', '#A2CACC', '#9CC8CA',
@@ -32,87 +34,10 @@ export const COUNT_SCALE = Object.freeze({
   themePolicy: 'identical-light-values-on-both-themes',
 });
 
-/** Label ink on a class fill: the darker/lighter foundation text that reaches the higher contrast. */
-export function inkFor(fill) {
-  const dark = '#182327', light = '#FFFFFF';
-  return contrastRatio(fill, dark) >= contrastRatio(fill, light) ? dark : light;
-}
+export const RAMP_STEPS = 41;
+const NUMBER = new Intl.NumberFormat('th-TH', {maximumFractionDigits: 0});
 
-/** Exact class colours for n ∈ {3,5,7,9}: index round(i × 40 / (n − 1)). */
-export function classColors(n = 5) {
-  if (![3, 5, 7, 9].includes(n)) throw new RangeError('Class count must be 3, 5, 7 or 9');
-  return Array.from({length: n}, (_, i) => COUNT_SCALE.lut[Math.round((i * 40) / (n - 1))]);
-}
-
-/**
- * Equal-interval thresholds over [1, max]. Returns closed integer intervals
- * [lower, upper] per class so a displayed integer and its class always agree.
- * With max < n the number of classes shrinks so intervals never overlap.
- */
-export function countThresholds(max, n = 5) {
-  const top = Number.isFinite(max) ? Math.max(0, Math.floor(max)) : 0;
-  if (top < 1) return [];
-  const classes = Math.min(n, top);
-  const intervals = [];
-  let lower = 1;
-  for (let i = 0; i < classes; i++) {
-    const upper = i === classes - 1 ? top : Math.max(lower, Math.floor((top * (i + 1)) / classes));
-    intervals.push({lower, upper});
-    lower = upper + 1;
-  }
-  return intervals;
-}
-
-/**
- * Build the legend/class model for the current selection.
- * `values` are the measured distinct-brand counts of every defined area
- * (including measured zeros). Areas outside the defined set are out_of_scope
- * and are not passed here.
- */
-export function buildCountClasses(values, n = 5) {
-  const measured = (Array.isArray(values) ? values : []).filter(v => Number.isFinite(v) && v > 0);
-  const max = measured.length ? Math.max(...measured) : 0;
-  const intervals = countThresholds(max, n);
-  const colors = classColors(n);
-  // Map the k shrunken intervals onto evenly spread class colours so the top interval keeps the darkest anchor.
-  const picks = intervals.map((_, i) => (intervals.length === 1 ? n - 1 : Math.round((i * (n - 1)) / (intervals.length - 1))));
-  const classes = intervals.map((interval, i) => ({
-    index: picks[i],
-    lower: interval.lower,
-    upper: interval.upper,
-    fill: colors[picks[i]],
-    ink: inkFor(colors[picks[i]]),
-    label: interval.lower === interval.upper ? `${interval.lower}` : `${interval.lower}–${interval.upper}`,
-  }));
-  return {
-    scaleId: COUNT_SCALE.scaleId,
-    unit: COUNT_SCALE.unit,
-    method: 'equal-interval',
-    classCount: classes.length,
-    max,
-    classes,
-    zero: {fill: colors[0], outline: COUNT_SCALE.zeroOutline, label: '0'},
-  };
-}
-
-/**
- * Resolve one value to its EVID-05 state and visual treatment.
- * - measured: finite nonzero → class fill
- * - measured_zero: 0 → lowest fill + zero outline
- * - out_of_scope / no_data: null fill (caller draws bare basemap or hatch)
- */
-export function classify(value, model, state = 'measured') {
-  if (state === 'out_of_scope') return {state, fill: null, ink: null, label: 'นอกขอบเขตข้อมูล'};
-  if (state === 'no_data' || value == null || !Number.isFinite(value)) {
-    return {state: 'no_data', fill: COUNT_SCALE.noData, ink: null, label: 'ไม่มีข้อมูล'};
-  }
-  if (value <= 0) return {state: 'measured_zero', fill: model.zero.fill, ink: inkFor(model.zero.fill), outline: model.zero.outline, label: '0'};
-  const cls = model.classes.find(c => value >= c.lower && value <= c.upper) || model.classes.at(-1);
-  if (!cls) return {state: 'measured', fill: COUNT_SCALE.lut[40], ink: inkFor(COUNT_SCALE.lut[40]), label: String(value), classIndex: 4};
-  return {state: 'measured', fill: cls.fill, ink: cls.ink, label: String(value), classIndex: cls.index};
-}
-
-/** Relative luminance (sRGB) for the build-time contrast check used in tests. */
+/** WCAG relative-luminance contrast ratio (ink choice and tests). */
 export function contrastRatio(hexA, hexB) {
   const lum = hex => {
     const c = hex.replace('#', '');
@@ -121,4 +46,121 @@ export function contrastRatio(hexA, hexB) {
   };
   const [a, b] = [lum(hexA), lum(hexB)];
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** Label ink on a fill: the foundation text pair that reaches the higher contrast. */
+export function inkFor(fill) {
+  const dark = '#182327', light = '#FFFFFF';
+  return contrastRatio(fill, dark) >= contrastRatio(fill, light) ? dark : light;
+}
+
+/** Numbers set directly on a data fill need 4.5:1; the few mid samples that reach it with neither ink get a plate. */
+export const needsPlate = fill => contrastRatio(fill, inkFor(fill)) < 4.5;
+
+/**
+ * The 41-sample rank ramp of one reading. `values` are the measured counts of every unit being read (measured zeros
+ * included: they are facts, not levels). Returns {levels, ticks, min, max, zero, …}.
+ */
+export function buildCountClasses(values, {unit = COUNT_SCALE.unit} = {}) {
+  const measured = (Array.isArray(values) ? values : []).filter(x => Number.isFinite(x) && x > 0).sort((a, b) => a - b);
+  const distinct = [];
+  for (const v of measured) {
+    const last = distinct.at(-1);
+    if (last && last.value === v) last.n++;
+    else distinct.push({value: v, n: 1});
+  }
+  const total = measured.length;
+  let below = 0;
+  const mid = distinct.map(d => { const p = (below + d.n / 2) / total; below += d.n; return p; });
+  const span = mid.length > 1 ? mid.at(-1) - mid[0] : 0;
+  const levels = distinct.map((d, j) => {
+    const index = span > 0 ? Math.round(((mid[j] - mid[0]) / span) * (RAMP_STEPS - 1)) : RAMP_STEPS - 1;
+    const fill = COUNT_SCALE.lut[index];
+    return {value: d.value, units: d.n, index, fill, ink: inkFor(fill)};
+  });
+  return {
+    scaleId: COUNT_SCALE.scaleId, scaleVersion: COUNT_SCALE.scaleVersion, unit, method: 'rank', steps: RAMP_STEPS, lut: COUNT_SCALE.lut,
+    min: total ? measured[0] : 0, max: total ? measured.at(-1) : 0, levels,
+    levelCount: new Set(levels.map(l => l.index)).size, ticks: rampTicks(levels),
+    zero: {fill: COUNT_SCALE.lut[0], ink: inkFor(COUNT_SCALE.lut[0]), outline: COUNT_SCALE.zeroOutline, label: '0'},
+  };
+}
+
+/** Width a legend ramp is laid out for (px) and the width of a tick label (12 px tabular figures). */
+export const RAMP_MIN_WIDTH = 204;
+const tickWidth = label => [...String(label)].reduce((w, c) => w + (/\d/.test(c) ? 6.8 : /[.,]/.test(c) ? 3.3 : 7.2), 0);
+
+/**
+ * Legend ticks: the lowest and highest values plus the values nearest samples 10, 20 and 30, each at its own sample;
+ * a tick that would touch its neighbour is dropped, the highest always stays.
+ */
+export function rampTicks(levels, {widthPx = RAMP_MIN_WIDTH, gapPx = 5} = {}) {
+  if (!levels.length) return [];
+  const picks = [];
+  for (const target of [0, 10, 20, 30, 40]) {
+    let best = levels[0];
+    for (const l of levels) if (Math.abs(l.index - target) < Math.abs(best.index - target)) best = l;
+    if (!picks.includes(best)) picks.push(best);
+  }
+  const top = levels.at(-1);
+  if (!picks.includes(top)) picks.push(top);
+  const perSample = widthPx / RAMP_STEPS;
+  const box = t => {
+    const x = (t.index + 0.5) * perSample, w = tickWidth(NUMBER.format(t.value));
+    const edge = t.index <= 2 ? 'start' : t.index >= RAMP_STEPS - 3 ? 'end' : 'mid';
+    return edge === 'start' ? [x - 2, x - 2 + w] : edge === 'end' ? [x + 2 - w, x + 2] : [x - w / 2, x + w / 2];
+  };
+  const fits = (a, b) => b.index - a.index >= 8 && box(a)[1] + gapPx <= box(b)[0];
+  const kept = [];
+  for (const l of picks.sort((a, b) => a.index - b.index)) {
+    if (l === top) {
+      while (kept.length > 1 && !fits(kept.at(-1), l)) kept.pop();
+      if (kept.length === 1 && kept[0] !== l && !fits(kept[0], l) && kept[0].index !== l.index) kept.pop();
+      if (!kept.includes(l)) kept.push(l);
+      continue;
+    }
+    if (!kept.length || fits(kept.at(-1), l)) kept.push(l);
+  }
+  return kept.map(l => ({index: l.index, value: l.value, label: NUMBER.format(l.value)}));
+}
+
+/** The level that holds `value`: the highest level whose value is ≤ value (levels ascend). */
+function levelOf(value, levels) {
+  let lo = 0, hi = levels.length - 1, found = levels[0];
+  while (lo <= hi) {
+    const m = (lo + hi) >> 1;
+    if (levels[m].value <= value) { found = levels[m]; lo = m + 1; } else hi = m - 1;
+  }
+  return found;
+}
+
+/**
+ * Resolve one value to its EVID-05 state and visual treatment.
+ *  measured: finite > 0 → the LUT sample of its level · measured_zero: 0 → sample 0 + zero outline
+ *  no_data: the no-data ground (never zero) · out_of_scope: nothing drawn
+ */
+export function classify(value, model, state = 'measured') {
+  if (state === 'out_of_scope') return {state, fill: null, ink: null, label: 'นอกขอบเขตข้อมูล'};
+  if (state === 'no_data' || value == null || !Number.isFinite(value)) return {state: 'no_data', fill: COUNT_SCALE.noData, ink: null, label: 'ไม่มีข้อมูล'};
+  if (value <= 0) return {state: 'measured_zero', fill: model.zero.fill, ink: model.zero.ink, outline: model.zero.outline, label: '0'};
+  if (!model?.levels?.length) { const top = COUNT_SCALE.lut[40]; return {state: 'measured', fill: top, ink: inkFor(top), label: NUMBER.format(value), index: 40, plate: needsPlate(top)}; }
+  const level = levelOf(value, model.levels);
+  return {state: 'measured', fill: level.fill, ink: level.ink, label: NUMBER.format(value), index: level.index, plate: needsPlate(level.fill)};
+}
+
+const escHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+/**
+ * Legend markup for a ramp: all 41 samples in order (the scale itself), ticks at the samples their values take, and
+ * the zero swatch when zero occurs (`zeroTitle` says what zero means). The accessible name states the method, the
+ * range and the unit in text.
+ */
+export function rampLegendHTML(model, {zero = false, zeroTitle = '', unit = model?.unit || COUNT_SCALE.unit} = {}) {
+  if (!model?.levels?.length) return '';
+  const cells = model.lut.map((c, i) => `<i style="background:${c}" data-step="${i}"></i>`).join('');
+  const edge = i => (i <= 2 ? ' is-start' : i >= model.steps - 3 ? ' is-end' : '');
+  const ticks = model.ticks.map(t => `<span class="ramp-tick${edge(t.index)}" style="left:${(((t.index + 0.5) / model.steps) * 100).toFixed(2)}%">${escHTML(t.label)}</span>`).join('');
+  const name = `${model.steps} ระดับสีตามลำดับค่า ต่ำสุด ${NUMBER.format(model.min)} สูงสุด ${NUMBER.format(model.max)} ${unit}`;
+  const zeroSwatch = zero ? `<span class="legend-step ramp-zero"${zeroTitle ? ` title="${escHTML(zeroTitle)}"` : ''}><i class="legend-zero" style="background:${model.zero.fill}" aria-hidden="true"></i>0</span>` : '';
+  return `<span class="legend-ramp" role="img" aria-label="${escHTML(name)}"><span class="ramp-bar" aria-hidden="true">${cells}</span><span class="ramp-ticks" aria-hidden="true">${ticks}</span></span>${zeroSwatch}`;
 }

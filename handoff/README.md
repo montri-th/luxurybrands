@@ -1,6 +1,6 @@
 # เริ่มงานต่อ — CityMETER Luxury Brands
 
-รุ่นส่งต่อ 0.5 · ปรับล่าสุด 22 ตุลาคม 2569 · ข้อมูลตรวจถึง 21 ตุลาคม 2569
+รุ่นส่งต่อ 0.9 · ปรับล่าสุด 25 ธันวาคม 2569 · ข้อมูลตรวจ 21 ตุลาคม และ 19 ธันวาคม 2569
 
 ชุดนี้ส่งต่อให้ developer หรือ coding agent พัฒนาต่อจาก repository ที่ใช้งานจริง หลักของรุ่นนี้คือ **เห็นเมือง 3 มิติที่โฟกัส 3 ย่านอันดับต้นก่อน แสดงรายละเอียดเฉพาะส่วนที่ focus ส่วนอื่นให้เงียบ** บน basemap กระดาษที่สร้างเอง และทำให้ Product Statement เป็น winning strategy ที่ทุกส่วนของผลิตภัณฑ์ต้องรับใช้
 
@@ -24,7 +24,7 @@ Live: [Luxury Brands](https://montri-th.github.io/luxurybrands/) · Source: [Git
 
 ```sh
 npm start      # http://127.0.0.1:4173/
-npm test       # 96 unit tests บนข้อมูลจริงและ fixture tile
+npm test       # 218 unit tests บนข้อมูลจริงและ fixture tile
 ```
 
 เป็น static site ไม่มี build step ไม่ต้อง `npm install` ต้องมี Node ≥ 20 และ Python 3 แผนที่ต้องเข้าถึง unpkg.com (MapLibre) และ tiles.openfreemap.org (tiles + glyphs; basemap สร้างเองใน `js/map-style.js`) ส่วนกราฟไม่ใช้ไลบรารีภายนอก ถ้าเครื่องทดสอบถูกบล็อก ใช้ harness แบบ stub tiles ใน VERIFICATION การเปิด `index.html` เป็นไฟล์โดยตรงจะนำไปเว็บสาธารณะ
@@ -39,7 +39,7 @@ npm test       # 96 unit tests บนข้อมูลจริงและ fix
 - ระดับสถานที่คือโฟกัสของตัวเอง: เฉพาะอาคารของสถานที่นั้นสีน้ำเงิน เฉพาะร้านของสถานที่มีหมุดสี/โลโก้ ส่วนอื่นถอยเป็นบริบท; ฉาก `eye` ทำให้มวลอาคารรอบข้างโปร่งลงและอาคารที่บังสถานที่มองทะลุได้ โดยไม่แตะข้อมูล
 - breadcrumb ประเทศไทย › จังหวัด › ย่าน › สถานที่ ใช้รหัสจังหวัดของ production (`js/model.js#PROVINCES`) และ Shopping Center id ของ CityMETER; ระดับย่านของสถานที่มาจาก point-in-polygon ไม่ใช่ชื่อ; ร้านไม่ใช่ crumb; ห้ามสร้าง Locale/municipality id เอง
 - หนึ่งสาขาต่อหนึ่งหมุด ไม่มี aggregate; พิกัดต้นทางและตัวตนคงเดิม; โลโก้ ≤ 250 และเฉพาะ zoom ≥ 14
-- choropleth ใช้ LDS `count` HEX เดียวกันสองธีม equal-interval 5 ระดับประกาศใน legend; measured zero ≠ missing; นอกขอบเขตไม่ระบายสี
+- choropleth ใช้ LDS `count` HEX เดียวกันสองธีม 41 ตัวอย่างสีตามอันดับ legend เป็นแถบพร้อมค่าจริง; measured zero ≠ missing; นอกขอบเขตไม่ระบายสี
 - matrix ทุกช่องขนาดเท่ากัน ตัวเลขและระดับสีเท่านั้นที่มีความหมาย
 - ไม่มี Caveats/Research badge/CSV ใน UI; สถานะปิดจริง วันที่ แหล่งข้อมูล และระดับความแม่นพิกัดคงอยู่
 - LDS 0.9.7 tokens เท่านั้น; ไอคอน nav-7 FILL 0 / wght 300; ไม่มี decorative bracket หรือ colored left rail; focus ring มองเห็น; reduced motion

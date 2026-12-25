@@ -4,8 +4,9 @@
  * provinces that hold brands get a frame to drill down into).
  *
  * Below PROVINCE_FILL_MAX_ZOOM every province that carries rows is filled with
- * the LDS `count` family (distinct brands per province, equal-interval classes
- * of its own, legend switches with it); from there up only the frame outline
+ * the LDS `count` family (distinct brands per province, or one brand's branches
+ * when the filters leave one brand; all 41 samples by rank among the provinces,
+ * legend switches with it); from there up only the frame outline
  * remains until PROVINCE_OUTLINE_MAX_ZOOM, where the neighborhoods carry the
  * reading. The selected province (the จังหวัด filter) keeps a solid selected
  * outline; the others go quiet (outline-only, no fill) — the same focus/quiet
@@ -17,13 +18,15 @@
  * brands in the current filter → lowest fill + zero outline), out_of_scope
  * (provinces without rows in the dataset — nothing drawn).
  */
-import {PROVINCES, provinceByName} from './model.js';
+import {PROVINCES, measureOf, provinceByName} from './model.js';
 import {buildCountClasses, classify} from './scales.js';
 import {featureBounds, firstLineLayerId} from './map-layers.js';
 
 export const PROVINCE_FILL_MAX_ZOOM = 9;
 export const PROVINCE_OUTLINE_MAX_ZOOM = 12;
 export const PROVINCE_LABEL_MAX_ZOOM = 9.5;
+/** With the whole country on screen the ten provinces with most are named; from this zoom on, every one that has room. */
+export const PROVINCE_LABELS_FEW = Object.freeze({zoom: 6, count: 10});
 const SOURCE = 'provinces';
 export const PROVINCE_LAYERS = Object.freeze({fill: 'province-fill', zero: 'province-zero-outline', outline: 'province-outline', selected: 'province-selected'});
 
@@ -34,9 +37,10 @@ function cssVar(name, fallback) {
 
 /**
  * Per-province model: distinct brands and rows per province among `rows`
- * (rows carry the dataset province name; the frame set is the GeoJSON).
+ * (rows carry the dataset province name; the frame set is the GeoJSON), and
+ * the value the map reads (`measure`, of these rows unless one is given).
  */
-export function buildProvinceModel(rows, geojson) {
+export function buildProvinceModel(rows, geojson, {measure = measureOf(rows || [])} = {}) {
   const features = geojson?.features || [];
   const byCode = new Map();
   for (const r of rows || []) {
@@ -50,12 +54,16 @@ export function buildProvinceModel(rows, geojson) {
     const code = f.id || f.properties?.code;
     const meta = PROVINCES.find(p => p.code === code) || {code, th: f.properties?.name || code, en: f.properties?.nameEn || code};
     const e = byCode.get(code);
-    return {id: code, code, name: meta.th, nameEn: meta.en, brands: e ? e.brands.size : 0, pos: e ? e.pos : 0, feature: f};
+    const counts = {brands: e ? e.brands.size : 0, pos: e ? e.pos : 0};
+    return {id: code, code, name: meta.th, nameEn: meta.en, ...counts, value: counts[measure.field], feature: f};
   });
-  const classes = buildCountClasses(provinces.map(p => p.brands));
-  for (const p of provinces) { const c = classify(p.brands, classes); p.state = c.state; p.fill = c.fill; p.ink = c.ink; p.outline = c.outline || null; }
-  return {provinces, classes, zeroCount: provinces.filter(p => p.state === 'measured_zero').length};
+  const classes = buildCountClasses(provinces.map(p => p.value), {unit: measure.unit});
+  for (const p of provinces) { const c = classify(p.value, classes); p.state = c.state; p.fill = c.fill; p.ink = c.ink; p.outline = c.outline || null; }
+  return {provinces, classes, measure, zeroCount: provinces.filter(p => p.state === 'measured_zero').length};
 }
+
+/** The provinces of a model that hold something, by what the map counts, then by the other count: the panel's province list. */
+export const provinceRanking = model => (model?.provinces || []).filter(p => p.brands > 0).sort((a, b) => b.value - a.value || b.brands - a.brands || b.pos - a.pos);
 
 export function installProvinceLayers(map, geojson, {onSelect} = {}) {
   const beforeId = firstLineLayerId(map);
@@ -70,7 +78,7 @@ export function installProvinceLayers(map, geojson, {onSelect} = {}) {
   map.addLayer({
     id: PROVINCE_LAYERS.zero, type: 'line', source: SOURCE, maxzoom: PROVINCE_FILL_MAX_ZOOM,
     filter: ['all', ['==', ['get', 'state'], 'measured_zero'], ['==', ['get', 'filled'], 1]],
-    paint: {'line-color': cssVar('--data-zero-outline', '#7D877F'), 'line-width': 2},
+    paint: {'line-color': cssVar('--data-zero-outline', '#7D877F'), 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.9, 8, 2]},
   }, beforeId);
   map.addLayer({
     id: PROVINCE_LAYERS.outline, type: 'line', source: SOURCE, maxzoom: PROVINCE_OUTLINE_MAX_ZOOM,
@@ -94,7 +102,7 @@ export function installProvinceLayers(map, geojson, {onSelect} = {}) {
     for (const p of current.provinces) { p.selected = p.code === selectedCode; p.quiet = Boolean(selectedCode) && !p.selected; }
     const features = current.provinces.map(p => ({
       type: 'Feature', id: p.code, geometry: p.feature.geometry,
-      properties: {code: p.code, name: p.name, brands: p.brands, pos: p.pos, state: p.state, fill: p.fill, filled: p.quiet ? 0 : 1, quiet: p.quiet ? 1 : 0, selected: p.selected ? 1 : 0},
+      properties: {code: p.code, name: p.name, value: p.value, brands: p.brands, pos: p.pos, state: p.state, fill: p.fill, filled: p.quiet ? 0 : 1, quiet: p.quiet ? 1 : 0, selected: p.selected ? 1 : 0},
     }));
     map.getSource(SOURCE)?.setData({type: 'FeatureCollection', features});
     for (const id of Object.values(PROVINCE_LAYERS)) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');

@@ -9,7 +9,7 @@
  * - "pos" = number of observation rows (brand–point-of-sale records)
  * - exclusive/shared compare ALL assigned neighborhoods in the selection, never a top-N
  */
-import {SEGMENTS, CHANNELS, hasPoint, isClosed} from './model.js';
+import {SEGMENTS, CHANNELS, hasPoint, isClosed, provinceByName} from './model.js';
 import {assignNeighborhood, summarizeNeighborhoods} from './neighborhoods.js';
 import {buildNeighborhoodChartModel} from './chart-model.js';
 
@@ -35,6 +35,11 @@ export function describeGeometry(row = {}) {
   }
   return {level: 'provider', label: 'จุดร้านจากผู้ให้บริการแผนที่', note: 'ตรงกับรายการแบรนด์และสถานที่ในรอบล่าสุด'};
 }
+
+/** Channels that stand inside a larger place, so their venue should be one of the CityMETER shopping centre register. */
+const HOSTED = new Set(['mall', 'department_store', 'outlet', 'airport_travel_retail', 'downtown_travel_retail']);
+/** True for a branch in such a place whose venue the register has not settled: the card says so instead of leaving a bare name. */
+export const venueUnresolved = (row = {}) => !text(row.mallId) && HOSTED.has(text(row.channel));
 
 /** Thai status label; closures stay factual and are never softened. */
 export function describeStatus(row = {}) {
@@ -64,6 +69,7 @@ export function buildOverviewInsights(rows = [], geojson, segments = []) {
     totalBrands: model.totalBrands,
     assignedPos: model.assignedPos,
     outsidePos: model.outsidePos,
+    unplacedPos: rows.filter(r => !hasPoint(r)).length,
     ranking: model.areas,
     mostExclusive: mostExclusive ? {id: mostExclusive.id, name: mostExclusive.name, exclusiveBrands: mostExclusive.exclusiveBrands, brands: mostExclusive.brands} : null,
   };
@@ -107,10 +113,7 @@ export function buildNeighborhoodProfile(allRows = [], feature, geojson, centers
       source: center?.source || '', rowIds: v.rows.map(r => r.id),
     };
   }).sort((a, b) => b.brands - a.brands || b.pos - a.pos || a.name.localeCompare(b.name));
-  const segmentMix = Object.entries(SEGMENTS).map(([sid, name], i) => {
-    const rs = members.filter(r => r.segment === sid);
-    return {id: sid, name, index: i + 1, brands: uniq(rs.map(r => text(r.brand))).length, pos: rs.length};
-  }).filter(s => s.pos > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos);
+  const segmentMix = buildSegmentMix(members);
   const channels = Object.entries(CHANNELS).map(([cid, name]) => ({id: cid, name, pos: members.filter(r => r.channel === cid).length})).filter(c => c.pos > 0).sort((a, b) => b.pos - a.pos);
   const closed = members.filter(isClosed).length;
   return {
@@ -131,8 +134,11 @@ export function buildBrandPresence(rows = [], brand, geojson) {
   return {brand: text(brand), pos: stores.length, venues: uniq(stores.map(r => text(r.venue))).length, areas, stores};
 }
 
-/** Detail model for a single point of sale. */
-export function buildStoreDetail(row, {rows = [], geojson, centers = []} = {}) {
+/**
+ * Detail model for a single point of sale. `records` are all rows of the file, whatever the filters leave: the card
+ * shows the rows of the older list matched to this one (`history`), or the refreshed row an older one is matched to.
+ */
+export function buildStoreDetail(row, {rows = [], records = rows, geojson, centers = []} = {}) {
   if (!row) return null;
   const area = assignNeighborhood(row, geojson);
   const center = centers.find(c => c.id === row.mallId) || null;
@@ -141,7 +147,9 @@ export function buildStoreDetail(row, {rows = [], geojson, centers = []} = {}) {
     row, area: area ? {id: areaId(area), name: area.properties?.name || ''} : null, center,
     status: describeStatus(row), geometry: describeGeometry(row),
     segment: SEGMENTS[row.segment] || row.segment || '', channel: CHANNELS[row.channel] || row.channel || '',
-    presence: buildBrandPresence(rows, row.brand, geojson),
+    presence: buildBrandPresence(rows, row.brand, geojson), venueUnresolved: !center && venueUnresolved(row),
+    history: records.filter(r => r.matchedTo === row.id).map(r => ({row: r, status: describeStatus(r)})),
+    matched: row.matchedTo ? records.find(r => r.id === row.matchedTo) || null : null,
     coLocated: siblings.length,
   };
 }
@@ -152,10 +160,7 @@ export function buildVenueProfile(rows = [], {mallId = '', venue = '', centers =
   if (!members.length) return null;
   const center = centers.find(c => c.id === mallId) || null;
   const area = assignNeighborhood(members.find(hasPoint) || {}, geojson);
-  const segmentMix = Object.entries(SEGMENTS).map(([sid, name], i) => {
-    const rs = members.filter(r => r.segment === sid);
-    return {id: sid, name, index: i + 1, brands: uniq(rs.map(r => text(r.brand))).length, pos: rs.length};
-  }).filter(s => s.pos > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos);
+  const segmentMix = buildSegmentMix(members);
   return {
     mallId, name: center?.name || text(members[0].venue), nameTh: center?.nameTh || '', type: center?.type || '',
     gla: center?.gla ?? null, glaSource: center?.glaSource || '', source: center?.source || '',
@@ -180,6 +185,27 @@ export function rankVenues(rows = [], centers = []) {
     return {key: g.key, mallId: g.mallId, name: center?.name || g.venue, venue: g.venue, type: center?.type || '', province: text(g.rows[0].province),
       brands: uniq(g.rows.map(r => text(r.brand))).length, pos: g.rows.length};
   }).sort((a, b) => b.brands - a.brands || b.pos - a.pos || a.name.localeCompare(b.name));
+}
+
+/** Distinct brands and rows per brand group of a selection, in the order of the taxonomy's `index`, most brands first. */
+export function buildSegmentMix(rows = []) {
+  return Object.entries(SEGMENTS).map(([id, name], i) => {
+    const own = rows.filter(r => r.segment === id);
+    return {id, name, index: i + 1, brands: uniq(own.map(r => text(r.brand))).length, pos: own.length};
+  }).filter(s => s.pos > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos);
+}
+
+/** Where the branches of one brand stand: the reading when the filters leave a single brand. null with none or several. */
+export function buildBrandReach(rows = [], geojson, centers = []) {
+  const brands = uniq(rows.map(r => text(r.brand)));
+  if (brands.length !== 1) return null;
+  const tally = pairs => [...pairs.reduce((m, [key, name]) => m.set(key, {id: key, name, pos: (m.get(key)?.pos || 0) + 1}), new Map()).values()].sort((a, b) => b.pos - a.pos || a.name.localeCompare(b.name));
+  const areas = rows.map(r => assignNeighborhood(r, geojson)).filter(Boolean);
+  return {
+    brand: brands[0], segment: rows[0].segment, pos: rows.length, unplaced: rows.filter(r => !hasPoint(r)).length,
+    provinces: tally(rows.map(r => { const p = provinceByName(r.province); return [p?.code || r.province, p?.th || r.province]; })),
+    areas: tally(areas.map(f => [areaId(f), f.properties.name])), venues: rankVenues(rows, centers).sort((a, b) => b.pos - a.pos || a.name.localeCompare(b.name)),
+  };
 }
 
 /** Rows of a neighborhood inside the selection (same assignment as the map). */

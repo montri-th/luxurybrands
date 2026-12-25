@@ -17,9 +17,12 @@
     },
     {
       "path": "data/brand-logos.json",
-      "sha256": "74cc2ffbe04766bf1198d79a27659df0b09fdea35e25c0f635b6c5fc5abca322",
-      "bytes": 121382,
-      "scope": "Public brand registry and source/crop metadata"
+      "sha256": "b9300bff2e0c1d898246181e4714fbd239f4a72dea967d2b02119ab23cf0769e",
+      "bytes": 121430,
+      "scope": "Public brand registry and source/crop metadata",
+      "builtFrom": {
+        "sha256": "74cc2ffbe04766bf1198d79a27659df0b09fdea35e25c0f635b6c5fc5abca322"
+      }
     }
   ],
   "spriteRevision": "ba10353d17fc",
@@ -2061,7 +2064,8 @@
       "id": "BR-e942f1f203cc",
       "name": "DRYCLEANONLY",
       "source": {
-        "pageURL": "https://shop.line.me/@drycleanonly_bkk",
+        "sourceSite": "shop.line.me",
+        "sourceWithheld": "line_id",
         "assetURL": "https://profile.line-scdn.net/0hmPnDDx1YMn9TPS4mdv9NKG94PBIkEzQ3K1MpSn88a0cpCHMqPFouSXY8aBt-XnApO14uSXdua0p2",
         "kind": "official_brand",
         "sha256": "16f0a2a08d34dbf037efd30ed1e9bb62b8fe8446d10a78b649acff495ae0ddda",
@@ -4557,7 +4561,8 @@
       "id": "BR-5bedcbbf523c",
       "name": "PAINKILLER Atelier",
       "source": {
-        "pageURL": "https://page.line.me/jdz0492h",
+        "sourceSite": "page.line.me",
+        "sourceWithheld": "line_id",
         "assetURL": "https://profile.line-scdn.net/0hB_REDuEmHXBvPA4dqcFiJ1N5Ex0YEhs4F1xXRh00RRcVCV1xAVIHEk8_QERBDw8kVAkAHhk1RRBF/preview",
         "kind": "official_brand",
         "sha256": "e2b6bcd01b770267ef34d492cd76dc75b7585d31a2b33de943b5c5196f6e4b93",
@@ -6234,7 +6239,8 @@
       "id": "BR-9e0592b2ae6c",
       "name": "Tudi Eyewear",
       "source": {
-        "pageURL": "https://page.line.me/877uutxy",
+        "sourceSite": "page.line.me",
+        "sourceWithheld": "line_id",
         "assetURL": "https://profile.line-scdn.net/0hfco1t4EUOUxSSCdbRsRGG24NNyElZj8EKi9-eiIaMHh2engZZicifXBNYykqcXcTO3khIyRAbyl-/preview",
         "kind": "official_brand",
         "sha256": "6960b86c67b20ad641af8d7ca0752221b566cda05fdfc1eb6ee9f5b2cad37f0f",

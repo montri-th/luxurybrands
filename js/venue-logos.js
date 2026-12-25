@@ -6,11 +6,12 @@
  *
  * Rules: the venue name stays the record of identity; a logo never changes a
  * row, a venue label, a coordinate or a status. Lookup goes by the CityMETER
- * Shopping Center id first (39 linked centers), then by the exact venue label
+ * Shopping Center id first (data/luxury.json centers), then by the exact venue label
  * of the rows; nothing is fuzzy-matched. Shared banners (department-store /
  * chain) and parent-complex marks keep their explicit role so the UI can say so.
  * Collecting the files is not a trademark licence.
  */
+const REGISTER_SPRITE = 'assets/venue-logos-register.svg';
 const FILE_PATTERN = /^assets\/venue-logos(-family)?\/[A-Za-z0-9._-]+\.(svg|png|jpe?g|webp)$/;
 const MIME_TYPES = new Set(['image/svg+xml', 'image/png', 'image/jpeg', 'image/webp']);
 export const ROLE_LABELS = Object.freeze({
@@ -23,26 +24,33 @@ export function normalizeVenueLabel(value) {
 }
 
 function approvedAsset(item) {
-  if (!item || typeof item !== 'object' || !/^VL-[a-f0-9]{16}$/.test(item.key || '') || !FILE_PATTERN.test(item.file || '')) return null;
+  if (!item || typeof item !== 'object' || !/^VL-[a-f0-9]{16}$/.test(item.key || '')) return null;
+  // A file of its own, or the symbol of the same key in the one SVG of the register's malls.
+  const symbol = item.file === REGISTER_SPRITE && item.symbol === item.key ? item.key : '';
+  if (!symbol && !FILE_PATTERN.test(item.file || '')) return null;
   const width = Number(item.width), height = Number(item.height);
   if (!MIME_TYPES.has(item.mime) || !/^[a-f0-9]{64}$/.test(item.sha256 || '') || !(width > 0) || !(height > 0)) return null;
-  return Object.freeze({key: item.key, file: item.file, mime: item.mime, width, height, sha256: item.sha256,
+  return Object.freeze({key: item.key, file: item.file, symbol, revision: /^[a-f0-9]{12}$/.test(item.revision || '') ? item.revision : '', mime: item.mime, width, height, sha256: item.sha256,
     background: /^#[0-9A-Fa-f]{6}$/.test(item.background || '') ? item.background : '#E5E9E6',
     sourcePage: typeof item.sourcePage === 'string' ? item.sourcePage : '', sourceKind: item.sourceKind || ''});
 }
 
 /**
- * Files the registry lists as pending transfer, taken from the CityMETER demo family when their bytes equal the SHA-256
- * the sheet recorded (data/venue-logo-links.json, kit citymeter-logos). They fill only the keys the registry leaves empty
- * for the labels and centres it ties to that logo key; a key the registry already gives is never replaced.
+ * Logos the CityMETER demo family already ships (data/venue-logo-links.json, kit citymeter-logos), beside the registry:
+ *  - files the registry lists as pending transfer, by the SHA-256 the sheet recorded. They fill only the keys the registry
+ *    leaves empty for the labels and centres it ties to that logo key; a key the registry already gives is never replaced;
+ *  - `register`: the malls the registry does not list, by their id in the family's venue register, never by a name.
  */
 export function withFamilyVenueLogos(catalog, links) {
   if (!catalog || !Array.isArray(catalog.assets) || !links || !Array.isArray(links.assets)) return catalog;
-  const have = new Set(catalog.assets.map(a => a?.key));
+  const have = new Set(catalog.assets.map(a => a?.key)), register = links.register || {}, listed = new Set((catalog.centers || []).map(c => c?.id));
   const added = links.assets.filter(a => a && !have.has(a.key));
   const keys = new Set(added.map(a => a.key));
   const fill = (rows, by, id) => (Array.isArray(rows) ? rows.map(r => (r && !r.key && keys.has(by?.[r[id]]) ? {...r, key: by[r[id]], family: true} : r)) : rows);
-  return {...catalog, assets: [...catalog.assets, ...added], venues: fill(catalog.venues, links.venues, 'label'), centers: fill(catalog.centers, links.centers, 'id')};
+  const revision = String(register.sprite?.sha256 || '').slice(0, 12);
+  const more = (register.assets || []).filter(a => a && !have.has(a.key) && !keys.has(a.key)).map(a => ({...a, revision}));
+  const malls = (register.centers || []).filter(c => c?.id && !listed.has(c.id)).map(c => ({...c, family: true}));
+  return {...catalog, assets: [...catalog.assets, ...added, ...more], venues: fill(catalog.venues, links.venues, 'label'), centers: [...(fill(catalog.centers, links.centers, 'id') || []), ...malls]};
 }
 
 /** Load the registry; returns coverage figures and rejected records (never throws on a bad catalog). */
@@ -82,7 +90,11 @@ export function venueLogoMarkup(ref, {className = '', size = 'sm', decorative = 
   if (!logo) return '';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const role = logo.roleLabel ? ` data-role="${esc(logo.role)}" title="${esc(logo.roleLabel)}"` : ` data-role="${esc(logo.role)}"`;
-  return `<span class="venue-logo venue-logo-${esc(size)}${className ? ' ' + esc(className) : ''}" style="--venue-logo-bg:${esc(logo.background)}"${role}><img src="${esc(logo.file)}" width="${Math.round(logo.width)}" height="${Math.round(logo.height)}" alt="${decorative ? '' : esc(logo.altTh)}" loading="lazy" decoding="async"></span>`;
+  const w = Math.round(logo.width), h = Math.round(logo.height);
+  const image = logo.symbol
+    ? `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" focusable="false" ${decorative ? 'aria-hidden="true"' : `role="img" aria-label="${esc(logo.altTh)}"`}><use href="${esc(logo.file)}${logo.revision ? `?v=${esc(logo.revision)}` : ''}#${esc(logo.symbol)}"/></svg>`
+    : `<img src="${esc(logo.file)}" width="${w}" height="${h}" alt="${decorative ? '' : esc(logo.altTh)}" loading="lazy" decoding="async">`;
+  return `<span class="venue-logo venue-logo-${esc(size)}${className ? ' ' + esc(className) : ''}" style="--venue-logo-bg:${esc(logo.background)}"${role}>${image}</span>`;
 }
 
 export function venueLogoMeta() { return {...meta, count: assets.size}; }

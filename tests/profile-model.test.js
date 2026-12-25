@@ -17,7 +17,7 @@ test('overview insights use the chart model and expose the most exclusive area',
   const o = buildOverviewInsights(rows, geojson, segments);
   const m = buildNeighborhoodChartModel(rows, geojson, segments);
   assert.equal(o.areaCount, m.areaCount);
-  assert.equal(o.totalBrands, 113);
+  assert.equal(o.totalBrands, 149);
   assert.equal(o.ranking[0].id, 'siam');
   assert.ok(o.mostExclusive && o.mostExclusive.exclusiveBrands > 0);
   const best = Math.max(...m.areas.map(a => a.exclusiveBrands));
@@ -77,5 +77,5 @@ test('area model carries EVID-05 states for every defined area and never colours
   for (const a of m.areas) assert.ok(['measured', 'measured_zero'].includes(a.state));
   const phuket = buildAreaModel(filterRows(data.rows, {cohort: 'refresh', province: 'Phuket'}), geojson);
   assert.equal(phuket.zeroCount, geojson.features.length);
-  assert.deepEqual(phuket.classes.classes, []);
+  assert.deepEqual(phuket.classes.levels, []);
 });

@@ -1,3 +1,27 @@
+# Verification record — release 0.9.0 (2026-12-25)
+
+The register's second round: 498 outlets checked on 19 December 2026 beside the 349 of 21 October, their venues, a first screen and a country view for 39 provinces. Prepared on a local branch; everything below is local.
+
+- **Data, against the published file of 0.8.17:** `scripts/build-outlets.py` rebuilds the 565 published rows and 39 malls from the sheet's export; with the corrections named in `data/build-report.json` undone nothing differs but one field that is no longer published: `note`, the remark on a record, which the page never read (`tests/outlets.test.js` compares SHA-256). `--check` gives the three files byte for byte.
+- **Counts, recounted from the export by a second program:** records 565 → 1,063 (1,006 distinct: 57 older rows are matched to a refreshed one); default view 345 → 843 outlets, 113 → 149 brands, 9 → 39 provinces; venues 39 → 102; with a point 349/349 → 806/847; in a published building outline 333 → 659.
+- **First finding:** 86 % (97 of 113 brands) → 93 % (139 of 149) in the same three neighbourhoods. Main group 103 of 113 brands, beauty and accessible premium 36 of 36.
+- **Points:** every December point lies in the province its row names and in the neighbourhood the page gives it; no venue stands in another province than its rows; four of the five October malls whose point moved stand inside the outline this page holds (three stood outside it before); the page holds no outline of One Bangkok, so that move rests on the register alone.
+- `npm test` — **218/218 passed** (Node 22). `scripts/publication_filter.py --check`: nothing to clean.
+- **Family checker** (hub `scripts/check-new-demo.mjs`): the same three checks as before this release stay open (`js/trend-view.js` with its test, English, trend); 204 of 250 files on the portal (201 before).
+- **Browser** (local, Chromium, pinned MapLibre 5.6.2, no network; the buildings of the basemap are stand-in squares at the points of the venue register): first screen at 1440 and 393 px in both themes, whole country, one brand (JOURNAL, Clarins), main group only, neighbourhood, charts, store cards (a matched older row, a row without a point, a venue the register leaves open, a temporary closure), and the campuses of Central Khonkaen (9 of 9 site buildings), Megabangna (87 of 89 and its outline), Central Phuket (both outlines), Jungceylon, Central Chiangmai Airport (36 of 36) and MAYA. No page error, no missing file, no sideways scroll. Seen and corrected on the way: a province label pushed off the map by one pixel, group names cut on a phone, a card that called a branch without a point “outside the neighbourhoods”, and the numbers in the bars of the third chart cut at the bottom (as in 0.8.17).
+- **English:** `?lang=en` shows the Thai page, as before; this demo declares Thai only.
+- Not checked: the live page (this release is not published yet), Safari and Firefox, real map tiles, and whether any outlet is open today.
+
+# Verification record — release 0.8.17 (2026-12-25)
+
+Contact data and service addresses out of the published files, the province list after a filter change, quotations out of the documents. No row, point, venue, logo or count changes.
+
+- `python3 -I scripts/publication_filter.py`: 4 outlets, 3 brand marks and 3 venue marks whose source is a LINE page keep their place and name the site; a telephone number is cut from the notes of 5 outlets; 39 venues, the points of 156 outlets and the building file name the CityMETER source in words. A second run changes nothing (`--check`). Field by field against 0.8.16 only links, those notes and the receipts differ.
+- `npm test` — **194/194 passed** (Node 22). `tests/publication-contact.test.js` fails on the files of 0.8.16.
+- Family checker (hub `scripts/check-new-demo.mjs`): the same three checks as before this release stay open (English, `js/trend-view.js` with its test).
+- Browser (local, Chromium, pinned MapLibre 5.6.2, no basemap tiles in this environment): a change of the filter กลุ่มแบรนด์ is followed by the panel's province list at once (Bangkok 284 → 58 outlets) — before this release the list kept the numbers of the filter before it. Store card with a withheld source at 1440 px and 393 px, venue card of a CityMETER record at 1440 px: no page error, no sideways scroll.
+- Not checked: the live page (this release is not published yet), Safari and Firefox, real map tiles.
+
 # Verification record — release 0.5 (2026-10-22)
 
 Dataset snapshot: 2026-10-21. Levels are reported separately: unit tests, rendered harness, live browser checks and live byte attestation. None of them is a blanket LDS, accessibility or market-completeness certificate. The 0.4, 0.3 and 0.2 records are kept below for continuity.
@@ -130,7 +154,7 @@ Unit 62/62; harness with stub style JSON (no tiles); live spot checks on the pub
 
 ## Release 0.8.0 (2026-11-24) — pending venue logos from the CityMETER family — local
 
-- Owner 2026-11-24 07:53 (VERBATIM): “ทำไมหลายร้านในศูนย์การค้าเราควรจะมี logo แล้ว แต่เวบเดโมไม่แสดงโลโก้ แก้ให้ครบทุก venue และตรวจใน dataset อื่นๆด้วยในเคสนี้หาวิธีแก้ที่แก้ได้ทุกที่เหมือนกัน”; continued after “Merge, publish และทำต่อ (Recommended)”.
+- At the owner's request of 2026-11-24; continued the same day.
 - `python3 -I scripts/attach-family-venue-logos.py --family <checkouts> --checked-on 2026-11-24`: 17 pending → 14 found byte-identical to the sheet's SHA-256 (filled 21 venue labels, 10 centres); still pending roast8ry.jpeg, siam-takashimaya.png, siam-kempinski.svg.
 - `npm test` 142/142 (new `tests/venue-logo-links.test.js`, 4 tests).
 - Headless Chrome on a local server (`?d=luxuryBrands&at=BKK&e=venue:035fd94c-…`): Central Ladprao shows `assets/venue-logos-family/central-ladprao.png` at 1440 px dark and 390 px light; with `data/venue-logo-links.json` blocked the notice reads “โลโก้สถานที่ที่รอโอน — สถานที่ที่โลโก้ยังรอโอนแสดงชื่ออย่างเดียว” and the venue shows its name only.

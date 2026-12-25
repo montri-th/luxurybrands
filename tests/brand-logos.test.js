@@ -14,10 +14,10 @@ test('every current and historical observation maps to an approved identity with
   const coverage = configureBrandLogos(catalog, rows);
   assert.equal(coverage.complete, true);
   assert.equal(coverage.matchedRows, rows.length);
-  assert.equal(coverage.totalRows, 565);
-  assert.equal(coverage.totalBrands, 147);
+  assert.equal(coverage.totalRows, 1063);
+  assert.equal(coverage.totalBrands, 156);
   assert.equal(coverage.catalogBrands, 168);
-  assert.equal(coverage.matchedIdentities, 146); // LOEWE and Loewe are two observed labels of one identity.
+  assert.equal(coverage.matchedIdentities, 155); // LOEWE and Loewe are two observed labels of one identity.
   assert.deepEqual(coverage.missingBrands, []);
   assert.deepEqual(coverage.invalidCatalog, []);
   for (const origin of new Set(rows.map(row => row.origin))) {
@@ -132,4 +132,15 @@ test('private, executable, external-sprite, and malformed catalog references can
   assert.equal(coverage.complete, false);
   for (const brand of bad) assert.equal(brandLogoMarkup(brand.name), '');
   assert.equal(getBrandLogo('https://evil.example/logo.svg'), null);
+});
+
+test('a source page whose own address carries a contact detail is named by its site: the logo stays, no link is kept', () => {
+  const record = fixture('held', 'Held', {sourceURL: undefined, sourceSite: 'example.org', sourceWithheld: 'line_id'});
+  assert.equal(configureBrandLogos({brands: [record]}, ['Held']).matchedBrands, 1);
+  assert.deepEqual([getBrandLogo('Held').sourceSite, getBrandLogo('Held').sourceURL], ['example.org', null]);
+  assert.equal(configureBrandLogos({brands: [{...record, sourceWithheld: undefined}]}, ['Held']).matchedBrands, 0, 'a record without a source page and without a reason is refused');
+  const withheld = catalog.brands.filter(b => b.sourceWithheld);
+  assert.equal(withheld.length, 3);
+  configureBrandLogos(catalog, rows);
+  for (const b of withheld) assert.ok(!b.sourceURL && b.sourceSite, b.id);
 });
