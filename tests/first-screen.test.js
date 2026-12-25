@@ -117,3 +117,10 @@ test('the map of a branch without a point shows its province', () => {
   assert.equal(app.split('framePoint(state.map').length - 1, 1, 'one function frames a branch');
   for (const r of rows.filter(r => !Number.isFinite(r.latitude))) assert.ok(provinces.features.some(f => f.properties.nameEn === r.province || f.properties.code === buildProvinceModel([r], provinces).provinces.find(p => p.pos)?.code), r.id);
 });
+
+test('the page is Thai: a province is said in Thai wherever the panel names one', () => {
+  const card = renderStore(buildStoreDetail(data.rows.find(r => r.id === 'POS-73c1c1f0340b'), {rows, records: data.rows, geojson, centers: data.centers}));
+  assert.match(card, /Robinson Chiang Mai · เชียงใหม่/);
+  assert.match(renderVenue(buildVenueProfile(rows, {mallId: 'SC-002835', venue: 'Central Khonkaen', centers: data.centers, geojson})), /เซ็นทรัล ขอนแก่น · ขอนแก่น/);
+  assert.match(renderFilterChips({province: 'Chonburi'}, {}), /<span>ชลบุรี<\/span>/);
+});

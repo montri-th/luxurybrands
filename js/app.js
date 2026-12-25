@@ -33,7 +33,7 @@
  * Resilience: core data first; the map (MapLibre, CDN) and optional datasets
  * are independent and retryable; charts are vendor-free.
  */
-import {SEGMENTS, SEGMENT_GROUPS, CHANNELS, COHORTS, MEASURES, PROVINCES, measureOf, provinceByName, provinceByCode, provinceNameFrom, filterRows, summarize, hasPoint, isClosed} from './model.js';
+import {SEGMENTS, SEGMENT_GROUPS, CHANNELS, COHORTS, MEASURES, PROVINCES, measureOf, provinceByName, provinceByCode, provinceNameFrom, provinceTh, filterRows, summarize, hasPoint, isClosed} from './model.js';
 import {summarizeAreaInsight, filterAreaRows, groupShares} from './area-insight.js';
 import {renderInsightChart} from './charts.js';
 import {loadMapLibrary} from './vendors.js';
@@ -172,7 +172,7 @@ function update({fit = false} = {}) {
 
   $('result-count').textContent = num(s.pos);
   $('filter-count').textContent = activeFilterCount(f) ? String(activeFilterCount(f)) : '';
-  $('filter-chips').innerHTML = renderFilterChips(f, {cohort: COHORTS, channel: CHANNELS, province: Object.fromEntries(PROVINCES.map(p => [p.en, p.th])), neighborhood: Object.fromEntries(state.neighborhoods.features.map(a => [areaKey(a), a.properties.name]))});
+  $('filter-chips').innerHTML = renderFilterChips(f, {cohort: COHORTS, channel: CHANNELS, neighborhood: Object.fromEntries(state.neighborhoods.features.map(a => [areaKey(a), a.properties.name]))});
   renderPanel(s);
   renderLegend();
   updatePins();
@@ -519,7 +519,7 @@ function renderTable() {
   $('result-rows').innerHTML = rs.map(r => {
     const area = assignNeighborhood(r, state.neighborhoods);
     return `<tr><td><button type="button" class="row-name brand-row" data-id="${esc(r.id)}">${brandLogoMarkup(r.brand)}<span>${esc(r.brand)}</span></button><small>${esc(r.name)}</small></td>
-      <td>${esc(r.venue)}<small>${esc(provinceByName(r.province)?.th || r.province)}</small></td>
+      <td>${esc(r.venue)}<small>${esc(provinceTh(r.province))}</small></td>
       <td>${area ? esc(area.properties.name) : '<span class="hint">นอกย่าน</span>'}</td>
       <td>${statusPill(describeStatus(r))}</td>
       <td><small class="data-number">${hasPoint(r) ? r.latitude.toFixed(5) + ', ' + r.longitude.toFixed(5) : 'ไม่มีพิกัด'}</small></td>

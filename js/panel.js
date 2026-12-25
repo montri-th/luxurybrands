@@ -14,7 +14,7 @@
  * subset, js/navigation.js PICTOGRAM_CONTRACT) so labels can stay one word; the
  * text is the meaning, the pictogram is decorative.
  */
-import {EXTENSION_SEGMENTS, MEASURES, SEGMENTS, SEGMENT_GROUPS, SEGMENT_SHORT, hasPoint, isExtension} from './model.js';
+import {EXTENSION_SEGMENTS, MEASURES, SEGMENTS, SEGMENT_GROUPS, SEGMENT_SHORT, hasPoint, isExtension, provinceTh} from './model.js';
 import {brandLogoMarkup, getBrandLogo} from './brand-logos.js';
 import {venueLogoMarkup, getVenueLogo} from './venue-logos.js';
 
@@ -146,7 +146,7 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
     ${restOfRows(overview)}
   </section>` : (venues.length ? `<section class="panel-section" aria-labelledby="venue-rank-title">
     <div class="section-heading">${heading('venue', 'สถานที่เรียงตามแบรนด์', 'venue-rank-title')}<span class="hint">${num(venues.length)} แห่ง</span></div>
-    <ul class="venue-list">${venues.slice(0, 10).map(c => `<li><button type="button" class="venue-row${getVenueLogo({mallId: c.mallId, venue: c.venue}) ? ' has-logo' : ''}" data-action="select-venue" data-id="${esc(c.mallId)}" data-value="${esc(c.venue)}" aria-label="${esc(c.name)} ${num(c.brands)} แบรนด์ ${num(c.pos)} สาขา">${venueLogoMarkup({mallId: c.mallId, venue: c.venue}, {size: 'sm'})}<span class="venue-name">${esc(c.name)}<small>${esc(c.type || c.province || 'ทำเล')}</small></span><span class="venue-count data-number">${num(c.brands)}<small>แบรนด์</small></span></button></li>`).join('')}</ul>
+    <ul class="venue-list">${venues.slice(0, 10).map(c => `<li><button type="button" class="venue-row${getVenueLogo({mallId: c.mallId, venue: c.venue}) ? ' has-logo' : ''}" data-action="select-venue" data-id="${esc(c.mallId)}" data-value="${esc(c.venue)}" aria-label="${esc(c.name)} ${num(c.brands)} แบรนด์ ${num(c.pos)} สาขา">${venueLogoMarkup({mallId: c.mallId, venue: c.venue}, {size: 'sm'})}<span class="venue-name">${esc(c.name)}<small>${esc(c.type || provinceTh(c.province) || 'ทำเล')}</small></span><span class="venue-count data-number">${num(c.brands)}<small>แบรนด์</small></span></button></li>`).join('')}</ul>
   </section>` : '');
   // Country level: the provinces that hold brands, each a drill-down (the map shows them as frames).
   // The first PROVINCES_SHOWN stand open and the rest wait behind one press: the neighborhoods stay within reach.
@@ -240,7 +240,7 @@ export function renderVenue(v) {
       <button type="button" class="btn quiet back" data-action="back">กลับ</button>
       ${logo ? venueLogoMarkup({mallId: v.mallId, venue: v.name}, {size: 'lg', className: 'detail-venue-logo', decorative: false}) : ''}
       <p class="eyebrow">${esc(v.type || 'สถานที่')}${v.area ? ` · <button type="button" class="link-button" data-action="select-area" data-id="${esc(v.area.id)}">${esc(v.area.name)}</button>` : ''}${logo?.roleLabel ? ` · <span class="venue-logo-role">${esc(logo.roleLabel)}</span>` : ''}</p>
-      <h2>${esc(v.name)}</h2>${v.nameTh ? `<p class="subtle">${esc(v.nameTh)} · ${esc(v.province)}</p>` : `<p class="subtle">${esc(v.province)}</p>`}
+      <h2>${esc(v.name)}</h2>${v.nameTh ? `<p class="subtle">${esc(v.nameTh)} · ${esc(provinceTh(v.province))}</p>` : `<p class="subtle">${esc(provinceTh(v.province))}</p>`}
       <div class="metrics compact">${metricTile(v.brands, 'แบรนด์', 'brand')}${metricTile(v.pos, 'สาขา', 'store')}${v.gla ? metricTile(v.gla, 'GLA ตร.ม.', 'gla') : ''}</div>
       ${v.source ? `<p class="links">${venueSource(v.source)}</p>` : ''}
     </section>
@@ -272,7 +272,7 @@ export function renderStore(d) {
       <p class="subtle">${esc(r.name || r.venue)}</p>
       <p class="store-status">${statusPill(d.status)}</p>
       <dl class="facts">
-        <dt>สถานที่</dt><dd class="fact-venue">${venueLogoMarkup({mallId: r.mallId, venue: r.venue}, {size: 'md'})}<span>${d.center ? `<button type="button" class="link-button" data-action="select-venue" data-id="${esc(r.mallId)}" data-value="${esc(r.venue)}">${esc(r.venue)}</button>` : esc(r.venue)} · ${esc(r.province)}${d.venueUnresolved ? '<br><span class="hint">ยังไม่จับคู่กับทะเบียนศูนย์การค้า</span>' : ''}</span></dd>
+        <dt>สถานที่</dt><dd class="fact-venue">${venueLogoMarkup({mallId: r.mallId, venue: r.venue}, {size: 'md'})}<span>${d.center ? `<button type="button" class="link-button" data-action="select-venue" data-id="${esc(r.mallId)}" data-value="${esc(r.venue)}">${esc(r.venue)}</button>` : esc(r.venue)} · ${esc(provinceTh(r.province))}${d.venueUnresolved ? '<br><span class="hint">ยังไม่จับคู่กับทะเบียนศูนย์การค้า</span>' : ''}</span></dd>
         <dt>ย่าน</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : (hasPoint(r) ? 'นอกย่านที่นิยามไว้' : 'ยังระบุไม่ได้ เพราะยังไม่มีพิกัด')}</dd>
         <dt>รูปแบบ</dt><dd>${esc(d.channel)}</dd>
         <dt>พิกัด</dt><dd>${coords ? `<span class="data-number">${esc(coords)}</span>` : 'ยังไม่มีพิกัด'}<br><span class="hint" title="${esc(d.geometry.note)}">${coords ? esc(d.geometry.label) : 'นับในรายการและจังหวัด แต่ไม่ปักหมุด'}${d.coLocated ? ` · ร่วมพิกัดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
@@ -284,7 +284,7 @@ export function renderStore(d) {
     </section>
     <section class="panel-section"><div class="section-heading">${heading('store', `สาขาอื่นของ ${r.brand}`)}<span class="hint">${num(Math.max(0, d.presence.pos - 1))} สาขา · ${num(d.presence.venues)} สถานที่</span></div>
       ${d.presence.areas.length ? `<p class="subtle">${d.presence.areas.map(a => esc(a)).join(' · ')}</p>` : ''}
-      ${others.length ? `<ul class="outlet-list">${others.slice(0, 10).map(s => `<li><button type="button" class="brand-row" data-action="select-store" data-id="${esc(s.id)}"><span><strong>${esc(s.venue)}</strong><br><span class="small muted">${esc(s.name || '')} · ${esc(s.province)}</span></span></button></li>`).join('')}</ul>` : '<p class="hint">ไม่มี</p>'}
+      ${others.length ? `<ul class="outlet-list">${others.slice(0, 10).map(s => `<li><button type="button" class="brand-row" data-action="select-store" data-id="${esc(s.id)}"><span><strong>${esc(s.venue)}</strong><br><span class="small muted">${esc(s.name || '')} · ${esc(provinceTh(s.province))}</span></span></button></li>`).join('')}</ul>` : '<p class="hint">ไม่มี</p>'}
       <div class="detail-actions"><button type="button" class="btn quiet" data-action="search-brand" data-value="${esc(r.brand)}">ดูเฉพาะแบรนด์นี้</button></div>
     </section>`;
 }
@@ -297,7 +297,7 @@ export function renderFilterChips(values, labels) {
   if (values.search) push('search', `ค้นหา “${values.search}”`);
   if (values.cohort && values.cohort !== 'refresh') push('cohort', labels.cohort[values.cohort] || values.cohort);
   if (values.segment) push('segment', SEGMENTS[values.segment] || SEGMENT_GROUPS[values.segment] || values.segment);
-  if (values.province) push('province', values.province);
+  if (values.province) push('province', provinceTh(values.province));
   if (values.channel) push('channel', labels.channel[values.channel] || values.channel);
   if (values.venue) push('venue', values.venue);
   if (values.neighborhood) push('neighborhood', labels.neighborhood[values.neighborhood] || values.neighborhood);

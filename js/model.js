@@ -114,6 +114,8 @@ export const PROVINCES = Object.freeze([
 ]);
 export const provinceByCode = code => PROVINCES.find(p => p.code === String(code || '').toUpperCase()) || null;
 export const provinceByName = en => PROVINCES.find(p => p.en === en) || null;
+/** The Thai name the page shows; the data carries the English one. */
+export const provinceTh = en => provinceByName(en)?.th || String(en ?? '');
 /** Accept a production code (BKK) or a dataset name (Bangkok); returns the dataset name or ''. */
 export const provinceNameFrom = value => (provinceByCode(value) || provinceByName(value))?.en || '';
 
