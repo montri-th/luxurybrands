@@ -23,8 +23,8 @@ const NUMBER = new Intl.NumberFormat('th-TH', {maximumFractionDigits: 0});
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const num = n => NUMBER.format(n);
 /** How this dataset draws its ย่าน (shown on the ย่าน panel next to the boundary). */
-const NEIGHBORHOOD_METHOD_URL = 'https://github.com/montri-th/luxurybrands/blob/main/docs/NEIGHBORHOOD_METHOD.md';
-const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } };
+const methodLink = label => `<a class="source-link" href="DATA_METHOD.md" target="_blank" rel="noopener">${esc(label)}</a>`;
+const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' && !/(^|\.)github(usercontent)?\.com$/.test(u.hostname) ? u.href : ''; } catch { return ''; } };
 const SEGMENT_ORDER = Object.keys(SEGMENTS);
 const segIndex = id => Math.max(0, SEGMENT_ORDER.indexOf(id) + 1);
 
@@ -227,7 +227,7 @@ export function renderNeighborhood(profile) {
     <section class="panel-section boundary"><div class="section-heading"><h3>ขอบเขตย่าน</h3><span class="hint">${esc(statusText)}</span></div>
       <p class="subtle">${esc(p.definition)}</p>
       <p class="hint">ขอบเขตที่ชุดข้อมูลนี้กำหนดเอง ไม่ใช่เขตปกครอง และยังไม่ใช่ Locale ของ CityMETER</p>
-      <p class="links">${[link(NEIGHBORHOOD_METHOD_URL, 'วิธีกำหนดขอบเขต'), ...p.sourceURLs.slice(0, 4).map((u, i) => link(u, `อ้างอิง ${i + 1}`))].join(' ')}</p>
+      <p class="links">${[methodLink('วิธีกำหนดขอบเขต'), ...p.sourceURLs.slice(0, 4).map((u, i) => link(u, `อ้างอิง ${i + 1}`))].join(' ')}</p>
     </section>`;
 }
 
