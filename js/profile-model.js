@@ -9,7 +9,7 @@
  * - "pos" = number of observation rows (brand–point-of-sale records)
  * - exclusive/shared compare ALL assigned neighborhoods in the selection, never a top-N
  */
-import {SEGMENTS, CHANNELS, hasPoint, isClosed} from './model.js';
+import {SEGMENTS, CHANNELS, hasPoint, isClosed, provinceByName} from './model.js';
 import {assignNeighborhood, summarizeNeighborhoods} from './neighborhoods.js';
 import {buildNeighborhoodChartModel} from './chart-model.js';
 
@@ -107,10 +107,7 @@ export function buildNeighborhoodProfile(allRows = [], feature, geojson, centers
       source: center?.source || '', rowIds: v.rows.map(r => r.id),
     };
   }).sort((a, b) => b.brands - a.brands || b.pos - a.pos || a.name.localeCompare(b.name));
-  const segmentMix = Object.entries(SEGMENTS).map(([sid, name], i) => {
-    const rs = members.filter(r => r.segment === sid);
-    return {id: sid, name, index: i + 1, brands: uniq(rs.map(r => text(r.brand))).length, pos: rs.length};
-  }).filter(s => s.pos > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos);
+  const segmentMix = buildSegmentMix(members);
   const channels = Object.entries(CHANNELS).map(([cid, name]) => ({id: cid, name, pos: members.filter(r => r.channel === cid).length})).filter(c => c.pos > 0).sort((a, b) => b.pos - a.pos);
   const closed = members.filter(isClosed).length;
   return {
@@ -157,10 +154,7 @@ export function buildVenueProfile(rows = [], {mallId = '', venue = '', centers =
   if (!members.length) return null;
   const center = centers.find(c => c.id === mallId) || null;
   const area = assignNeighborhood(members.find(hasPoint) || {}, geojson);
-  const segmentMix = Object.entries(SEGMENTS).map(([sid, name], i) => {
-    const rs = members.filter(r => r.segment === sid);
-    return {id: sid, name, index: i + 1, brands: uniq(rs.map(r => text(r.brand))).length, pos: rs.length};
-  }).filter(s => s.pos > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos);
+  const segmentMix = buildSegmentMix(members);
   return {
     mallId, name: center?.name || text(members[0].venue), nameTh: center?.nameTh || '', type: center?.type || '',
     gla: center?.gla ?? null, glaSource: center?.glaSource || '', source: center?.source || '',
@@ -185,6 +179,27 @@ export function rankVenues(rows = [], centers = []) {
     return {key: g.key, mallId: g.mallId, name: center?.name || g.venue, venue: g.venue, type: center?.type || '', province: text(g.rows[0].province),
       brands: uniq(g.rows.map(r => text(r.brand))).length, pos: g.rows.length};
   }).sort((a, b) => b.brands - a.brands || b.pos - a.pos || a.name.localeCompare(b.name));
+}
+
+/** Distinct brands and rows per brand group of a selection, in the order of the taxonomy's `index`, most brands first. */
+export function buildSegmentMix(rows = []) {
+  return Object.entries(SEGMENTS).map(([id, name], i) => {
+    const own = rows.filter(r => r.segment === id);
+    return {id, name, index: i + 1, brands: uniq(own.map(r => text(r.brand))).length, pos: own.length};
+  }).filter(s => s.pos > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos);
+}
+
+/** Where the branches of one brand stand: the reading when the filters leave a single brand. null with none or several. */
+export function buildBrandReach(rows = [], geojson, centers = []) {
+  const brands = uniq(rows.map(r => text(r.brand)));
+  if (brands.length !== 1) return null;
+  const tally = pairs => [...pairs.reduce((m, [key, name]) => m.set(key, {id: key, name, pos: (m.get(key)?.pos || 0) + 1}), new Map()).values()].sort((a, b) => b.pos - a.pos || a.name.localeCompare(b.name));
+  const areas = rows.map(r => assignNeighborhood(r, geojson)).filter(Boolean);
+  return {
+    brand: brands[0], segment: rows[0].segment, pos: rows.length, unplaced: rows.filter(r => !hasPoint(r)).length,
+    provinces: tally(rows.map(r => { const p = provinceByName(r.province); return [p?.code || r.province, p?.th || r.province]; })),
+    areas: tally(areas.map(f => [areaId(f), f.properties.name])), venues: rankVenues(rows, centers).sort((a, b) => b.pos - a.pos || a.name.localeCompare(b.name)),
+  };
 }
 
 /** Rows of a neighborhood inside the selection (same assignment as the map). */

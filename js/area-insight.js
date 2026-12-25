@@ -6,7 +6,7 @@
  * base, including rows outside every defined boundary. Snapshot values in the
  * handoff JSON are regression fixtures, never UI constants.
  */
-import {hasPoint} from './model.js';
+import {hasPoint, isExtension} from './model.js';
 import {assignNeighborhood, summarizeNeighborhoods} from './neighborhoods.js';
 
 const safeRows = rows => (Array.isArray(rows) ? rows : []);
@@ -22,6 +22,18 @@ export function filterAreaRows(rows, geojson, areaIdsSet) {
     const feature = assignNeighborhood(row, boundaries);
     return !!feature && areaIdsSet.has(areaId(feature));
   });
+}
+
+const distinct = rows => new Set(rows.map(row => row.brand)).size;
+
+/**
+ * The finding said for each side of the brand groups (model.js EXTENSION_SEGMENTS): how many of the brands of the main
+ * group, and of beauty and accessible premium, stand in the given areas. A brand belongs to one group.
+ */
+export function groupShares(rows = [], geojson, areaIds = []) {
+  const selected = safeRows(rows), inside = new Set(filterAreaRows(selected, geojson, new Set(areaIds)));
+  const side = own => ({brands: distinct(own.filter(row => inside.has(row))), totalBrands: distinct(own), pos: own.filter(row => inside.has(row)).length, totalPos: own.length});
+  return {main: side(selected.filter(row => !isExtension(row))), extension: side(selected.filter(isExtension))};
 }
 
 /** Top three neighborhoods by distinct brands within the supplied selection. */

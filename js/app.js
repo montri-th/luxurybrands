@@ -13,7 +13,9 @@
  * Area focus has three modes (state.focusAreaIds / state.autoFocus):
  *   auto     — default: the top-three neighborhoods of the current scope are
  *              the focus, so the first screen already shows detail only there
- *              (the first Aha in 3D); URL stays clean.
+ *              (the first Aha in 3D); URL stays clean. A selection of one brand
+ *              takes no automatic focus: its question is where all its branches
+ *              are, and the page then counts branches (model.js MEASURES).
  *   explicit — ?areas=a,b,c chosen by the user.
  *   none     — ?areas=all: every area filled, nothing quiet.
  *
@@ -31,8 +33,8 @@
  * Resilience: core data first; the map (MapLibre, CDN) and optional datasets
  * are independent and retryable; charts are vendor-free.
  */
-import {SEGMENTS, CHANNELS, COHORTS, PROVINCES, provinceByName, provinceByCode, provinceNameFrom, filterRows, summarize, hasPoint, isClosed} from './model.js';
-import {summarizeAreaInsight, filterAreaRows} from './area-insight.js';
+import {SEGMENTS, SEGMENT_GROUPS, CHANNELS, COHORTS, MEASURES, PROVINCES, measureOf, provinceByName, provinceByCode, provinceNameFrom, filterRows, summarize, hasPoint, isClosed} from './model.js';
+import {summarizeAreaInsight, filterAreaRows, groupShares} from './area-insight.js';
 import {renderInsightChart} from './charts.js';
 import {loadMapLibrary} from './vendors.js';
 import {installStorePins} from './pins.js';
@@ -42,9 +44,9 @@ import {installVenueCampus} from './shell/venue-campus.js';
 import {assignNeighborhood} from './neighborhoods.js';
 import {configureBrandLogos, brandLogoMarkup} from './brand-logos.js';
 import {configureVenueLogos, withFamilyVenueLogos} from './venue-logos.js';
-import {installNeighborhoodLayers, installNeighborhoodLabels, installAreaLabels, buildAreaModel, featureBounds} from './map-layers.js';
-import {installProvinceLayers, buildProvinceModel, provinceRanking, provinceBounds, PROVINCE_FILL_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM} from './provinces.js';
-import {buildOverviewInsights, buildNeighborhoodProfile, buildStoreDetail, buildVenueProfile, describeStatus, rankVenues} from './profile-model.js';
+import {installNeighborhoodLayers, installNeighborhoodLabels, installAreaLabels, buildAreaModel, featureBounds, BESIDE} from './map-layers.js';
+import {installProvinceLayers, buildProvinceModel, provinceRanking, provinceBounds, PROVINCE_FILL_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM, PROVINCE_LABELS_FEW} from './provinces.js';
+import {buildBrandReach, buildOverviewInsights, buildNeighborhoodProfile, buildSegmentMix, buildStoreDetail, buildVenueProfile, describeStatus, rankVenues} from './profile-model.js';
 import {renderOverview, renderNeighborhood, renderVenue, renderStore, renderFilterChips, statusPill, sourceLink, pointSource, esc, num} from './panel.js';
 import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE} from './map-style.js';
 import {installMassing, outerRings} from './massing.js';
@@ -53,6 +55,7 @@ import {buildBreadcrumb, renderBreadcrumb, breadcrumbText} from './breadcrumb.js
 import {createCodec, createNavigator} from './shell/url.js';
 import {mapBudget, budgetPixelRatio, reloadOnContextLoss} from './shell/maplibre-guard.js';
 import {pageTitle} from './shell/title.js';
+import {rampLegendHTML} from './scales.js';
 
 const $ = id => document.getElementById(id);
 const FIELDS = ['search', 'cohort', 'segment', 'province', 'channel', 'venue', 'neighborhood'];
@@ -86,6 +89,8 @@ const overviewPanel = () => ({mode: 'overview', id: '', venue: ''});
 const sheetOffset = () => (mobilePortrait() ? [0, -Math.round(window.innerHeight * 0.2)] : [0, 0]);
 const announce = text => { $('announcement').textContent = text; };
 const theme = () => document.documentElement.dataset.theme;
+/** The filters leave one brand: colours, ranks and the first reading count its branches. */
+const oneBrand = () => measureOf(state.scopeRows) === MEASURES.branches;
 const focusMode = () => (state.focusAreaIds.length ? 'explicit' : state.focusIds.length ? 'auto' : 'none');
 // The two-point venue view needs the full screen: while the mobile sheet covers the map it waits (model preset), and the sheet's close re-frames.
 const sheetOpen = () => mobilePortrait() && $('panel').classList.contains('is-open');
@@ -148,7 +153,7 @@ function update({fit = false} = {}) {
   state.scopeRows = filterRows(state.data.rows, {...f, neighborhoodIds: null});
   state.baseRows = feature ? state.scopeRows.filter(r => assignNeighborhood(r, state.neighborhoods) === feature) : state.scopeRows;
   const top = summarizeAreaInsight(state.baseRows, state.neighborhoods);
-  state.focusIds = state.focusAreaIds.length ? state.focusAreaIds : (state.autoFocus && !feature ? top.areaIds : []);
+  state.focusIds = state.focusAreaIds.length ? state.focusAreaIds : (state.autoFocus && !feature && !oneBrand() ? top.areaIds : []);
   state.rows = state.focusIds.length ? filterAreaRows(state.baseRows, state.neighborhoods, new Set(state.focusIds)) : state.baseRows;
   state.page = 0;
   state.areaModel = buildAreaModel(state.scopeRows, state.neighborhoods);
@@ -267,8 +272,10 @@ function renderPanel(summary = summarize(state.rows, state.data.centers)) {
   if (!html) {
     const insight = summarizeAreaInsight(focusMode() === 'explicit' ? state.rows : state.baseRows, state.neighborhoods);
     const overview = buildOverviewInsights(state.baseRows, state.neighborhoods, SEGMENT_LIST);
-    html = renderOverview({insight, overview, summary, focusMode: focusMode(), areaModel: state.areaModel, asOf: state.data.meta?.asOf || '', venues: overview.areaCount ? [] : rankVenues(state.rows, state.data.centers), view3d: state.view3d, provinces: listedProvinces()});
-    renderMapAha(insight);
+    const reach = buildBrandReach(state.baseRows, state.neighborhoods, state.data.centers);
+    html = renderOverview({insight, overview, summary, focusMode: focusMode(), areaModel: state.areaModel, asOf: state.data.meta?.asOf || '', rounds: state.data.meta?.rounds || [], venues: overview.areaCount ? [] : rankVenues(state.rows, state.data.centers), view3d: state.view3d,
+      provinces: listedProvinces(), provinceMeasure: state.provinceModel?.measure, shares: groupShares(state.baseRows, state.neighborhoods, insight.areaIds), segmentMix: buildSegmentMix(state.baseRows), reach});
+    renderMapAha(insight, reach);
   } else {
     $('map-aha').hidden = true;
   }
@@ -279,13 +286,15 @@ function renderPanel(summary = summarize(state.rows, state.data.centers)) {
   renderPanel.lastKey = key;
 }
 
-function renderMapAha(insight) {
+function renderMapAha(insight, reach = null) {
   const el = $('map-aha');
-  if (!insight.areas.length) { el.hidden = true; return; }
+  if (!insight.areas.length && !reach) { el.hidden = true; return; }
   const mode = focusMode();
   el.hidden = $('panel').classList.contains('is-open');
   const crumb = `<p class="map-aha-crumb">${esc(breadcrumbText(buildBreadcrumb({area: null, provinceName: $('province').value})))}</p>`;
-  el.innerHTML = mode === 'explicit'
+  el.innerHTML = reach && mode !== 'explicit'
+    ? `<div>${crumb}<h2>${esc(reach.brand)} ${num(reach.pos)} สาขา</h2><p>${reach.provinces.slice(0, 3).map(p => `${esc(p.name)} ${num(p.pos)}`).join(' · ')}</p></div><button type="button" class="btn" data-action="open-table">ดูสาขา</button>`
+    : mode === 'explicit'
     ? `<div>${crumb}<h2>กำลังสำรวจ ${num(insight.areas.length)} ย่าน</h2><p>${num(insight.brands)} แบรนด์ · ${num(insight.pos)} สาขา</p></div><button type="button" class="btn" data-action="clear-focus">ดูทุกย่าน</button>`
     : `<div>${crumb}<h2>${num(Math.round(insight.share))}% ของแบรนด์อยู่ใน ${num(insight.areas.length)} ย่าน</h2><p>${insight.areas.map(a => esc(a.name)).join(' · ')}</p></div>${mode === 'auto'
       ? '<button type="button" class="btn" data-action="clear-focus">ดูทุกย่าน</button>'
@@ -442,6 +451,7 @@ function onPanelAction(event) {
     case 'crumb-country': $('province').value = ''; $('neighborhood').value = ''; resetToOverview(); break;
     case 'crumb-province': { const name = provinceNameFrom(id); if ([...$('province').options].some(o => o.value === name)) $('province').value = name; $('neighborhood').value = ''; resetToOverview(); break; }
     case 'select-province': selectProvince(id); break;
+    case 'filter-segment': $('segment').value = id; resetToOverview(); break;
     case 'crumb-zone': selectNeighborhood(id); break;
     case 'crumb-site': selectVenue(id, value); break;
     case 'crumb-expand': { const ol = target.closest('.crumbs'); ol.classList.add('is-expanded'); target.setAttribute('aria-expanded', 'true'); ol.querySelector('.crumb:not(.crumb-more)')?.focus({preventScroll: true}); break; }
@@ -457,13 +467,13 @@ function renderLegend() {
   const atProvince = provinceZoom();
   const model = atProvince ? state.provinceModel : state.areaModel;
   const steps = $('legend-steps');
-  $('legend-title').textContent = atProvince ? 'จังหวัด · จำนวนแบรนด์' : 'ย่าน · จำนวนแบรนด์';
-  const unit = atProvince ? 'จังหวัด' : 'ย่าน';
-  if (!model || !model.classes.classes.length) { steps.innerHTML = `<span class="hint">ไม่มี${unit}ที่มีแบรนด์ในตัวกรองนี้</span>`; }
+  // The title says what the colours count: brands, or branches while the filters leave one brand (model.js MEASURES).
+  const unit = atProvince ? 'จังหวัด' : 'ย่าน', counted = model?.measure.unit || 'แบรนด์';
+  $('legend-title').textContent = `${unit} · จำนวน${counted}`;
+  if (!model?.classes.levels.length) { steps.innerHTML = `<span class="hint">ไม่มี${unit}ที่มี${counted}ในตัวกรองนี้</span>`; }
   else {
-    steps.innerHTML = model.classes.classes.map(c => `<span class="legend-step"><i style="background:${c.fill}" aria-hidden="true"></i>${esc(c.label)}</span>`).join('') +
-      (model.zeroCount ? `<span class="legend-step" title="${unit}ที่นิยามไว้แต่ไม่พบแบรนด์ในตัวกรองนี้"><i class="legend-zero" aria-hidden="true"></i>0</span>` : '');
-    $('legend-areas').title = `แบรนด์ไม่ซ้ำต่อ${unit} · ${model.classes.classCount} ระดับเท่าช่วง จากค่าสูงสุด ${model.classes.max} · นอกขอบเขต${unit}ไม่ระบายสี · สีเดียวกันทั้งสองธีม`;
+    steps.innerHTML = rampLegendHTML(model.classes, {zero: model.zeroCount > 0, zeroTitle: `${unit}ในชุดนี้ที่ไม่พบ${counted}ในตัวกรองนี้`});
+    $('legend-areas').title = `${counted === 'แบรนด์' ? 'แบรนด์ไม่ซ้ำ' : counted}ต่อ${unit} · ${model.classes.steps} ระดับสีตามลำดับค่า ${num(model.classes.min)}–${num(model.classes.max)} · นอกขอบเขต${unit}ไม่ระบายสี · สีเดียวกันทั้งสองธีม`;
   }
   document.querySelector('.map-panel').classList.toggle('is-3d', state.view3d);
   document.querySelector('.map-panel').classList.toggle('is-province-zoom', atProvince);
@@ -565,6 +575,11 @@ function fitMap({instant = false} = {}) {
     if (!rs.length && !state.focusIds.length) return;
     for (const f of focusFeatures) featureBounds(f, maplibregl.LngLatBounds).toArray().forEach(p => b.extend(p));
     rs.forEach(r => b.extend([r.longitude, r.latitude]));
+    // Over several provinces the frames are the reading: the view holds the whole frame of every province with a row.
+    if (!focusFeatures.length && b.getNorth() - b.getSouth() > 1) {
+      const code = selectedProvinceCode();
+      for (const p of state.provinceModel?.provinces || []) if (p.pos > 0 && (!code || p.code === code)) featureBounds(p.feature, maplibregl.LngLatBounds).toArray().forEach(c => b.extend(c));
+    }
   }
   if (area) { fitArea(area, {instant}); return; }
   const wide = b.getNorth() - b.getSouth() > 0.3 || b.getEast() - b.getWest() > 0.3;
@@ -590,13 +605,13 @@ function updateSpatialLayers() {
   const code = selectedProvinceCode();
   const pm = state.provinceLayers?.update({rows: provinceScopeRows(), selectedCode: code, visible: true}) || null;
   state.provinceModel = pm;
-  state.provinceLabels?.update(pm ? pm.provinces : [], {selectedId: code, visible: true, LngLatBounds: maplibregl.LngLatBounds});
+  state.provinceLabels?.update(pm ? pm.provinces : [], {selectedId: code, visible: true, measure: pm?.measure, LngLatBounds: maplibregl.LngLatBounds});
   if (pm) renderLegend();
   state.buildings?.update({rows: detailRows(), enabled: true, theme: theme()});
   state.campus?.update({venues: campusVenues()});
   const selectedId = areaKey(feature);
   const model = state.areaLayers?.update({rows: state.scopeRows, selectedId, visible: state.showNeighborhoods, focusIds: state.focusIds});
-  state.labels?.update(model ? model.areas : [], {selectedId, visible: state.showNeighborhoods, LngLatBounds: maplibregl.LngLatBounds});
+  state.labels?.update(model ? model.areas : [], {selectedId, visible: state.showNeighborhoods, measure: model?.measure, LngLatBounds: maplibregl.LngLatBounds});
   const focusFeatures = feature ? [feature] : state.focusIds.map(areaById).filter(Boolean);
   const hostFeatures = state.buildings?.displayedFeatures() || [];
   // City-tier fade anchors: the focused areas (or every area when nothing is focused) — far from them the city fades out.
@@ -802,7 +817,7 @@ function initMap() {
     state.map.addControl(new maplibregl.NavigationControl({showCompass: true, visualizePitch: true}), 'top-right');
     state.attribObserver = trackAttribution(state.map);
     state.labels = installNeighborhoodLabels(state.map, $('map'), {onSelect: id => selectNeighborhood(id, {fromMap: true}), reservedBottom: bottomSpace});
-    state.provinceLabels = installAreaLabels(state.map, $('map'), {className: 'province-label', hostId: 'province-labels', hostLabel: 'จังหวัดบนแผนที่', minZoom: 0, maxZoom: PROVINCE_LABEL_MAX_ZOOM, verb: 'กดเพื่อดูจังหวัด', detailZoomClass: false, onSelect: code => selectProvince(code), reservedBottom: bottomSpace});
+    state.provinceLabels = installAreaLabels(state.map, $('map'), {className: 'province-label', hostId: 'province-labels', hostLabel: 'จังหวัดบนแผนที่', minZoom: 0, maxZoom: PROVINCE_LABEL_MAX_ZOOM, verb: 'กดเพื่อดูจังหวัด', detailZoomClass: false, offsets: BESIDE, few: PROVINCE_LABELS_FEW, onSelect: code => selectProvince(code), reservedBottom: bottomSpace});
     state.map.on('zoomend', () => { if (state.loaded) renderLegend(); });
     state.pins = installStorePins(state.map, $('map'), {
       reservedBottom: bottomSpace,
@@ -1056,6 +1071,7 @@ async function init() {
     const venueLogos = configureVenueLogos(withFamilyVenueLogos(results[5].status === 'fulfilled' ? results[5].value : {assets: []}, results[6].status === 'fulfilled' ? results[6].value : null));
     if (!venueLogos.complete) console.warn('Venue logo registry', venueLogos);
 
+    for (const [id, name] of Object.entries(SEGMENT_GROUPS)) { const o = document.createElement('option'); o.value = id; o.textContent = `${id === 'main' ? 'กลุ่มหลัก' : 'กลุ่มขยาย'}: ${name}`; $('segment').append(o); }
     options('segment', Object.keys(SEGMENTS), SEGMENTS);
     options('channel', state.data.rows.map(r => r.channel), CHANNELS);
     options('province', state.data.rows.map(r => r.province), Object.fromEntries(PROVINCES.map(p => [p.en, p.th])));

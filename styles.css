@@ -117,6 +117,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .aha-headline { font-size: 17px; }
 .aha-copy { margin-top: 10px; font-size: 13px; line-height: 1.65; color: var(--text-secondary); }
 .aha-copy strong { color: var(--text-primary); }
+.aha-split { margin-top: 8px; font-size: 12px; line-height: 1.7; color: var(--text-secondary); }
 .aha-secondary { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-hairline); font-size: 12px; line-height: 1.6; color: var(--text-secondary); }
 .aha-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
 .aha-actions .btn { flex: 1 1 auto; white-space: normal; }
@@ -167,6 +168,10 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 /* Province drill-down list (country level) */
 .province-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .province-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.province-more { margin-top: 4px; }
+.province-more summary { min-height: 44px; display: flex; align-items: center; padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.province-more summary::-webkit-details-marker { display: none; }
+.province-more summary:focus-visible { outline: 2px solid var(--interaction-focus-ring); outline-offset: 1px; border-radius: var(--radius-sm); }
 .province-row:hover { background: var(--surface-alt); border-color: var(--border-default); }
 .province-row:focus-visible { outline: 2px solid var(--interaction-focus-ring); outline-offset: 1px; }
 .province-swatch { display: block; width: 12px; height: 12px; border: 1px solid var(--border-default); border-radius: 2px; }
@@ -218,7 +223,8 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 
 /* Mix bars */
 .mix-list { list-style: none; padding: 0; display: grid; gap: 6px; }
-.mix-list li { display: grid; grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 56px; align-items: center; gap: 8px; font-size: 12px; }
+.mix-heading { margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid var(--border-hairline); font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.mix-list li { display: grid; grid-template-columns: minmax(0, 142px) minmax(0, 1fr) 56px; align-items: center; gap: 8px; font-size: 12px; }
 .mix-label { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mix-track { height: 10px; background: var(--surface-soft); border-radius: 3px; overflow: hidden; border: 1px solid var(--border-hairline); }
 .mix-fill { display: block; height: 100%; background: var(--pin-fill, var(--series-9-fill)); }
@@ -273,6 +279,20 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .legend-step { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; line-height: 1.2; min-width: 34px; color: var(--text-metadata); }
 .legend-step i { display: block; width: 100%; height: 10px; border: 1px solid var(--border-default); }
 .legend-step .legend-zero { background: var(--scale-count-1); box-shadow: inset 0 0 0 2px var(--data-zero-outline); }
+/* The 41-sample ramp (js/scales.js rampLegendHTML; the same form as CityMETER · Commercial District). */
+.legend-ramp { position: relative; display: inline-flex; flex-direction: column; width: 204px; max-width: 100%; padding-bottom: 17px; }
+.ramp-bar { display: flex; height: 12px; border: 1px solid var(--border-default); }
+.ramp-bar i { flex: 1 1 0; min-width: 0; }
+.ramp-ticks { position: absolute; left: 1px; right: 1px; top: 14px; height: 17px; }
+.ramp-tick { position: absolute; top: 2px; transform: translateX(-50%); font-size: .75rem; line-height: 1.2; color: var(--text-metadata); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ramp-tick::before { content: ''; position: absolute; left: 50%; top: -4px; width: 1px; height: 4px; background: var(--border-emphasis); }
+.ramp-tick.is-start { transform: translateX(-2px); }
+.ramp-tick.is-start::before { left: 2px; }
+.ramp-tick.is-end { transform: translateX(calc(-100% + 2px)); }
+.ramp-tick.is-end::before { left: auto; right: 2px; }
+.ramp-zero { margin-left: 8px; font-size: .75rem; }
+.ramp-zero i { height: 12px; }
+.num-plate { display: inline-block; padding: 0 4px; border-radius: 6px; background: var(--surface-card); color: var(--text-primary); }
 .legend-marks span { display: inline-flex; align-items: center; gap: 6px; }
 .legend-pin { width: 10px; height: 10px; border-radius: 50%; background: var(--series-1-fill); border: 1px solid var(--map-marker-stroke); box-shadow: 0 0 0 1.5px var(--map-marker-halo); }
 .legend-building { width: 12px; height: 12px; background: var(--map-active-layer); border: 1px solid var(--map-selected-stroke); transform: skewY(-12deg); }
@@ -293,6 +313,8 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 
 /* Neighborhood labels */
 .area-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+/* Over the country the province labels are the way in: the small marks of the outlets stay under them. */
+.map-panel.is-province-zoom .area-labels { z-index: 4; }
 .neighborhood-label, .province-label { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; min-height: 0; padding: 4px 5px 4px 10px; font: 700 12px/1.3 var(--font-display); letter-spacing: 0; color: var(--area-label-ink); background: var(--area-label-bg); border: 1px solid var(--area-label-border); border-radius: 6px; max-width: 204px; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
 .neighborhood-label::before, .province-label::before { content: ""; width: 8px; height: 8px; flex: 0 0 8px; border: 1.5px solid var(--area-label-ink); border-radius: 2px; opacity: .85; }
 .neighborhood-label .label-name, .province-label .label-name { overflow: hidden; text-overflow: ellipsis; }
@@ -360,6 +382,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: var(--text-metadata); margin-top: 8px; }
 .chart-legend .legend-step { flex-direction: row; gap: 5px; min-width: 0; }
 .chart-legend .legend-step i { width: 14px; height: 10px; }
+.chart-legend .legend-ramp { margin: 2px 8px 0 0; }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .cue { display: inline-flex; width: 14px; height: 14px; border-radius: 3px; align-items: center; justify-content: center; border: 1px solid var(--border-default); }
 .cue svg { width: 10px; height: 10px; fill: var(--chart-on-fill); }
@@ -480,6 +503,7 @@ td small { display: block; color: var(--text-metadata); font-size: 12px; margin-
   .results { padding: 8px 10px; max-height: 75%; }
   .results-heading h2 { font-size: 14px; }
   .neighborhood-label, .province-label { max-width: 160px; font-size: 12px; }
+  .pictograms-ready .province-label::before { display: none; }     /* the name needs the room (กรุงเทพมหานคร 149) */
   .bar-row { grid-template-columns: 16px minmax(70px, 110px) minmax(0, 1fr) 70px; gap: 6px; }
   .bar-row.stacked { grid-template-columns: minmax(70px, 110px) minmax(0, 1fr) 54px; }
   .map-failure { inset: 25% 12px; }

@@ -31,6 +31,16 @@ export const SEGMENT_SHORT = Object.freeze({
   __unclassified__: 'ยังไม่จัดกลุ่ม',
 });
 
+/**
+ * The register keeps beauty & fragrance and accessible premium as an extension of the subject (DATA_METHOD, scope): the
+ * page counts and names them beside the main group, so that a beauty counter never reads as a luxury boutique. `main` and
+ * `extension` are values of the brand-group filter, like a segment id.
+ */
+export const EXTENSION_SEGMENTS = Object.freeze(['beauty_fragrance', 'premium_extension']);
+export const isExtension = r => EXTENSION_SEGMENTS.includes(r.segment);
+export const SEGMENT_GROUPS = Object.freeze({main: 'แฟชั่น จิวเวลรี และนาฬิกา', extension: 'บิวตี้และพรีเมียม'});
+const inSegment = (r, value) => (value === 'main' ? !isExtension(r) : value === 'extension' ? isExtension(r) : r.segment === value);
+
 export const CHANNELS = Object.freeze({
   mall: 'Boutique ในศูนย์การค้า',
   street_standalone: 'Street / standalone',
@@ -107,6 +117,17 @@ export const provinceByName = en => PROVINCES.find(p => p.en === en) || null;
 /** Accept a production code (BKK) or a dataset name (Bangkok); returns the dataset name or ''. */
 export const provinceNameFrom = value => (provinceByCode(value) || provinceByName(value))?.en || '';
 
+/**
+ * What the colours, ranks and labels of an area count. With several brands in the selection: distinct brands. When the
+ * filters leave one brand every area would read “1”, so the page counts that brand's branches and says so. A model takes
+ * the measure of its own rows, and everything drawn from it (map, legend, labels, lists, charts) reads that measure.
+ */
+export const MEASURES = Object.freeze({
+  brands: Object.freeze({id: 'brands', field: 'brands', unit: 'แบรนด์', other: 'pos', otherUnit: 'สาขา'}),
+  branches: Object.freeze({id: 'branches', field: 'pos', unit: 'สาขา', other: 'brands', otherUnit: 'แบรนด์'}),
+});
+export const measureOf = (rows = []) => (new Set(rows.map(r => r.brand)).size === 1 ? MEASURES.branches : MEASURES.brands);
+
 /** A usable source coordinate inside Thailand's bounding box. */
 export const hasPoint = r => Number.isFinite(r.latitude) && Number.isFinite(r.longitude) &&
   r.latitude >= 5 && r.latitude <= 21 && r.longitude >= 97 && r.longitude <= 106;
@@ -134,7 +155,7 @@ export function filterRows(rows, f = {}) {
     if (f.cohort === 'legacy' && !r.origin.startsWith('legacy_')) return false;
     if (f.cohort === 'all' && isMatchedHistory(r)) return false;
     if ((!f.cohort || f.cohort === 'refresh') && (r.origin !== 'market_refresh' || isClosed(r) || r.status === 'closure_conflict_review')) return false;
-    if (f.segment && r.segment !== f.segment) return false;
+    if (f.segment && !inSegment(r, f.segment)) return false;
     if (f.province && r.province !== f.province) return false;
     if (f.channel && r.channel !== f.channel) return false;
     if (f.venue && r.venue !== f.venue) return false;
