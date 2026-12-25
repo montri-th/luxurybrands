@@ -51,7 +51,7 @@ export const venueSource = source => (isCityMeterRecord(source) ? '<span class="
 export const pointSource = (row, {brief = false} = {}) => (isCityMeterRecord(row?.coordinateSource)
   ? `<span class="hint">${brief ? 'พิกัด: ระเบียน CityMETER' : 'พิกัดจากระเบียนศูนย์การค้าของ CityMETER'}</span>` : sourceLink(row, 'coordinateSource', 'พิกัด', {brief}));
 
-function thaiDate(iso) {
+export function thaiDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return iso || '';
   const [y, m, d] = iso.split('-').map(Number);
   const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -79,7 +79,7 @@ export const heading = (kind, text, id = '') => `<h3${id ? ` id="${esc(id)}"` : 
  * Brand groups as bars, the main group first; beauty and accessible premium stand under their own heading, so the length of
  * a list never reads as “luxury boutiques”. One group alone needs no heading.
  */
-function segmentBars(segmentMix) {
+export function segmentBars(segmentMix) {
   if (!segmentMix.length) return '';
   const max = Math.max(1, ...segmentMix.map(s => s.brands));
   const extension = segmentMix.filter(s => EXTENSION_SEGMENTS.includes(s.id)), main = segmentMix.filter(s => !extension.includes(s));
@@ -99,7 +99,10 @@ function segmentList(segments, max) {
  * focusMode: 'auto' (default — the top areas carry the detail, the rest is quiet),
  * 'explicit' (user-chosen areas) or 'none' (every area in detail).
  */
-export function renderOverview({insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, rounds = [], venues = [], view3d = true, provinces = [], provinceMeasure = MEASURES.brands, shares = null, segmentMix = [], reach = null}) {
+/** Under the finding about districts: the way to the neighbourhoods with most brands, and the table. */
+const LEVEL_ACTIONS = count => `${count ? `<button type="button" data-action="explore-top" class="btn">ดู ${num(count)} ย่านที่มีแบรนด์มากที่สุด</button>` : ''}<button type="button" data-action="open-table" class="btn quiet">ดูสาขา</button>`;
+
+export function renderOverview({insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, rounds = [], venues = [], view3d = true, provinces = [], provinceMeasure = MEASURES.brands, shares = null, segmentMix = [], reach = null, finding = null, areaList = '', boundary = ''}) {
   const count = insight.areas.length;
   const share = insight.totalBrands ? Math.round(insight.share) : 0;
   const names = insight.areas.map(a => a.name);
@@ -107,6 +110,8 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
   const mode = focused === true ? 'explicit' : focusMode;
   let aha;
   if (reach && mode !== 'explicit') aha = brandAha(reach);
+  // A chosen province is read by its districts (js/area-panel.js); the neighbourhoods with most brands are one press away.
+  else if (finding && summary.pos && mode !== 'explicit') aha = finding(LEVEL_ACTIONS(count));
   else if (!count && !summary.pos) {
     aha = `<section class="aha" aria-label="ข้อค้นพบ"><p class="eyebrow">ข้อค้นพบแรก</p><h2>ไม่พบสาขาตามตัวกรองนี้</h2>
       <div class="aha-actions"><button type="button" data-action="clear-filter" data-id="all" class="btn">ล้างตัวกรอง</button></div></section>`;
@@ -166,7 +171,7 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
     ${metricTile(summary.centers.length, 'ศูนย์การค้า', 'venue')}
     ${metricTile(overview.areaCount, 'ย่าน', 'area')}
   </section>`;
-  return `${aha}${metrics}${groups}${provinceList}${rankList}<p class="hint panel-foot">Luxury Brands Thailand · ตรวจ ${esc(rounds.length > 1 ? rounds.map(r => thaiDate(r.checkedOn)).join(' และ ') : thaiDate(asOf))}</p>`;
+  return `${aha}${metrics}${areaList}${groups}${provinceList}${rankList}<p class="hint panel-foot">Luxury Brands Thailand · ตรวจ ${esc(rounds.length > 1 ? rounds.map(r => thaiDate(r.checkedOn)).join(' และ ') : thaiDate(asOf))}${boundary ? ` · ${esc(boundary)}` : ''}</p>`;
 }
 
 /** The rows no ย่าน holds: those whose point is outside every one, and those without a point, which may be inside one. */

@@ -1,0 +1,9 @@
+{
+ "schema": "citymeter-freshness/1",
+ "demo": "luxurybrands",
+ "builtOn": "2026-12-25",
+ "sources": [
+  {"id": "points-of-sale", "th": "จุดขายแบรนด์หรู · ทะเบียนวิจัย CityMETER", "en": "Luxury points of sale · CityMETER research register", "cycle": "round", "newest": "2026-12-19", "readOn": "2026-12-24", "lateAfterDays": 365, "lane": "B", "uses": ["count", "map", "answer", "ranking"], "from": {"newest": "data/luxury.json#meta.asOf", "readOn": "data/luxury.json#meta.readOn", "cycle": "DATA_METHOD.md: “Rounds read:”"}}
+ ],
+ "noFigures": {"data/brand-logos.json": "logos", "data/neighborhoods.geojson": "outlines and names of areas and lines", "data/provinces.geojson": "outlines and names of areas and lines", "data/venue-buildings.geojson": "shapes of buildings and grounds", "data/venue-logo-links.json": "logos", "data/venue-logos.json": "logos"}
+}
