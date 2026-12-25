@@ -1,0 +1,467 @@
+{
+ "about": "Receipts of scripts/build-outlets.py: what was read, what was corrected in the rows of 21 October 2026, and what has no venue or no point. The page does not read this file.",
+ "inputs": {
+  "master": {
+   "title": "CityMETER Luxury Brands Thailand — research master",
+   "tabs": [
+    "02_STORES",
+    "04_LEGACY_RECONCILE",
+    "07_SHOPPING_CENTERS",
+    "08_STATUS_AUDIT"
+   ],
+   "sha256": "063d3e7c21e0fe3952c71ed37ec60875f559de4b7e234401991505b369dd3ba3",
+   "readOn": "2026-12-24",
+   "rows": 1063
+  },
+  "venueRegister": {
+   "file": "montri-th/shoppingcenter data/venues.json",
+   "asOf": "2026-12-14",
+   "sha256": "806ea784cfe90ba335bed1f6bff202776bfa69e167f7c7bd265c4054cd798693",
+   "rows": 6708
+  }
+ },
+ "counts": {
+  "records": 1063,
+  "refreshed": 847,
+  "refreshedOctober": 349,
+  "refreshedDecember": 498,
+  "olderList": 216,
+  "olderListMatched": 57,
+  "brands": 149,
+  "provinces": 39,
+  "centers": 102,
+  "centersOctober": 39,
+  "inHostBuildings": 659
+ },
+ "october": {
+  "rows": 565,
+  "rowsSha256": "b73856073698086dc47759c4233225b3350f9c06026247c8a90a3652b7b7ad4a",
+  "centers": 39,
+  "centersSha256": "1d94e6b4c2591fa436ae1a300301fab88fd54d4b457acb6c3ac99bb82bbd03ec",
+  "corrections": [
+   {
+    "what": "point",
+    "rows": [
+     "POS-d45198044b4f",
+     "POS-8f877185940c"
+    ],
+    "was": {
+     "latitude": 7.891492,
+     "longitude": 98.2996482
+    },
+    "is": {
+     "latitude": 7.892036,
+     "longitude": 98.299458
+    },
+    "evidence": "https://www.openstreetmap.org/relation/8869853",
+    "masterRowsStillAtTheOldPoint": [
+     "POS-d45198044b4f",
+     "POS-8f877185940c"
+    ]
+   },
+   {
+    "what": "point",
+    "rows": [
+     "POS-a7a5d0f36e89",
+     "POS-c2f923d859eb",
+     "POS-83b6206e36fd",
+     "POS-59428fe6e2d3",
+     "POS-c37c8751412a"
+    ],
+    "was": {
+     "latitude": 13.7275119,
+     "longitude": 100.5472277
+    },
+    "is": {
+     "latitude": 13.725973,
+     "longitude": 100.54759
+    },
+    "evidence": "https://www.openstreetmap.org/way/1264152503",
+    "masterRowsStillAtTheOldPoint": [
+     "POS-a7a5d0f36e89",
+     "POS-59428fe6e2d3",
+     "POS-c37c8751412a"
+    ]
+   },
+   {
+    "what": "point",
+    "rows": [
+     "POS-3fa30c33c2cf",
+     "POS-8ddefbd3e769",
+     "POS-b90c76bbe443",
+     "POS-0b0d361462fe",
+     "POS-35915563cbce",
+     "POS-3c84f55d8b82",
+     "POS-cdb35c6b6647",
+     "POS-c3cc293dfaa1",
+     "POS-5f272a568755",
+     "POS-1a6ae40372d1",
+     "POS-05e749c29832",
+     "POS-8e95ca3dfef1",
+     "POS-a8e9f477ec7c",
+     "POS-053efde557c7",
+     "POS-890084bdf438",
+     "POS-41ae16b177bb",
+     "POS-9c607c9fecac",
+     "POS-aa4ff4a944b4",
+     "POS-da18c08dfd43",
+     "POS-0d4b3bbfc8fa"
+    ],
+    "was": {
+     "latitude": 13.7313364,
+     "longitude": 100.566575
+    },
+    "is": {
+     "latitude": 13.732054,
+     "longitude": 100.566003
+    },
+    "evidence": "https://www.openstreetmap.org/way/405853851"
+   },
+   {
+    "what": "point",
+    "rows": [
+     "POS-a630c4d461d6",
+     "POS-a821203b7447"
+    ],
+    "was": {
+     "latitude": 13.8044473,
+     "longitude": 100.4487991
+    },
+    "is": {
+     "latitude": 13.803854,
+     "longitude": 100.448233
+    },
+    "evidence": "https://www.openstreetmap.org/way/320898597"
+   },
+   {
+    "what": "point",
+    "rows": [
+     "POS-a7412948dce3",
+     "POS-62c42e1f1cc2",
+     "POS-bb6f0f2f59e8",
+     "POS-ff666af60aae",
+     "POS-4e6eddca632c",
+     "POS-4992d53c0af3"
+    ],
+    "was": {
+     "latitude": 13.7306812,
+     "longitude": 100.5697999
+    },
+    "is": {
+     "latitude": 13.732406,
+     "longitude": 100.569739
+    },
+    "evidence": "https://www.openstreetmap.org/way/318785712",
+    "masterRowsStillAtTheOldPoint": [
+     "POS-bb6f0f2f59e8",
+     "POS-ff666af60aae"
+    ]
+   },
+   {
+    "what": "status",
+    "rows": [
+     "POS-b0f6298ce5a7"
+    ],
+    "was": {
+     "status": "source_listed",
+     "statusSource": "",
+     "checkedOn": "2026-10-21"
+    },
+    "is": {
+     "status": "temporarily closed",
+     "statusSource": "https://www.boyy.com/pages/boyy-stores",
+     "checkedOn": "2026-12-19"
+    },
+    "evidence": "https://www.boyy.com/pages/boyy-stores"
+   },
+   {
+    "what": "venue",
+    "rows": [
+     "POS-74759015041b",
+     "POS-33f1c623a313",
+     "POS-a1effad1f653",
+     "POS-2a52eb910588",
+     "POS-58e4aedd2c63",
+     "POS-d75060917340",
+     "POS-64b96ef13cb7",
+     "POS-d2cdb85d7dd4",
+     "POS-c9241a3f86fc",
+     "POS-5c7abce5e645",
+     "POS-46263e6b3c95",
+     "POS-0d11f1a50aac",
+     "POS-e057a9ab506b",
+     "POS-1f89bbb5649c",
+     "POS-672f2908cc54",
+     "POS-151d1369efd5",
+     "POS-b997bd2158a0"
+    ],
+    "was": {
+     "mallId": ""
+    },
+    "is": {
+     "mallId": "9fd7c3dc-065f-4ab3-9a84-246d5cf24faf"
+    },
+    "evidence": "Central Phuket Floresta: the December round confirmed this venue for the same label"
+   },
+   {
+    "what": "venue",
+    "rows": [
+     "POS-a75590100646"
+    ],
+    "was": {
+     "mallId": ""
+    },
+    "is": {
+     "mallId": "VN-84729ea268d764"
+    },
+    "evidence": "MAYA Lifestyle Shopping Center: the December round confirmed this venue for the same label"
+   },
+   {
+    "what": "venue",
+    "rows": [
+     "POS-fe637700ae80"
+    ],
+    "was": {
+     "mallId": ""
+    },
+    "is": {
+     "mallId": "SC-007290"
+    },
+    "evidence": "Central Rangsit: the December round confirmed this venue for the same label"
+   }
+  ],
+  "centerCorrections": [
+   {
+    "venue": "08a6a98a-0f80-46d9-8c70-9f08f3459c27",
+    "name": "จังซีลอน",
+    "was": {
+     "latitude": 7.891492,
+     "longitude": 98.2996482
+    },
+    "is": {
+     "latitude": 7.892036,
+     "longitude": 98.299458
+    },
+    "outline": "https://www.openstreetmap.org/relation/8869853"
+   },
+   {
+    "venue": "17f44c5c-de52-4d42-bfba-2b160c8bb2e6",
+    "name": "One Bangkok",
+    "was": {
+     "latitude": 13.7275119,
+     "longitude": 100.5472277
+    },
+    "is": {
+     "latitude": 13.725973,
+     "longitude": 100.54759
+    },
+    "outline": "https://www.openstreetmap.org/way/1264152503"
+   },
+   {
+    "venue": "21ea9aa4-7e0a-491d-bad4-30c87269dd1a",
+    "name": "EmSphere",
+    "was": {
+     "latitude": 13.7313364,
+     "longitude": 100.566575
+    },
+    "is": {
+     "latitude": 13.732054,
+     "longitude": 100.566003
+    },
+    "outline": "https://www.openstreetmap.org/way/405853851"
+   },
+   {
+    "venue": "626575d4-d923-4536-b953-26f1ae11fd5d",
+    "name": "Central Westville",
+    "was": {
+     "latitude": 13.8044473,
+     "longitude": 100.4487991
+    },
+    "is": {
+     "latitude": 13.803854,
+     "longitude": 100.448233
+    },
+    "outline": "https://www.openstreetmap.org/way/320898597"
+   },
+   {
+    "venue": "ea2376ff-1967-4758-b7ea-5e5121f73a4e",
+    "name": "EmQuartier",
+    "was": {
+     "latitude": 13.7306812,
+     "longitude": 100.5697999
+    },
+    "is": {
+     "latitude": 13.732406,
+     "longitude": 100.569739
+    },
+    "outline": "https://www.openstreetmap.org/way/318785712"
+   }
+  ]
+ },
+ "december": {
+  "noVenue": [
+   "POS-73c1c1f0340b",
+   "POS-7fdab0059aa4",
+   "POS-5af13a370e3b",
+   "POS-c101195a816c",
+   "POS-81bf5b01d561",
+   "POS-988387b42a30",
+   "POS-910265477fae",
+   "POS-a45828e3a26a",
+   "POS-149354003994",
+   "POS-0eab7c7e87e7",
+   "POS-143671b94ec6",
+   "POS-46ea14fe53e6",
+   "POS-66064c70914b",
+   "POS-31a8815c9ec0",
+   "POS-b0e2e59a090e",
+   "POS-7d7e46e2f9a7",
+   "POS-44b646e9e9da",
+   "POS-fa3c8a07f21b",
+   "POS-1e1761ba9dff",
+   "POS-d4a91f09d10a",
+   "POS-6c4680fd2565",
+   "POS-fcc31c5be93f",
+   "POS-2aa7c6911a3d",
+   "POS-a1dd9e1c7bae",
+   "POS-e033980fd308",
+   "POS-2bf3045d11c6",
+   "POS-08d2521d397e",
+   "POS-3720b88525b8",
+   "POS-43fb1e04ead0",
+   "POS-e9254709d820",
+   "POS-8326d4df1e51",
+   "POS-2688c89079af",
+   "POS-06cf6d8df346",
+   "POS-8705c9a39a81",
+   "POS-487b45657e6b",
+   "POS-674756a24576",
+   "POS-af07322993b6",
+   "POS-9677b0fd683c",
+   "POS-25e52c2aef2e",
+   "POS-027925c1f14a",
+   "POS-287796455142",
+   "POS-d8343bdc1e75",
+   "POS-0da556bb3d2a",
+   "POS-3e44911dc59d",
+   "POS-329487b7b543",
+   "POS-52e838f66ab5",
+   "POS-7d4967dfad91",
+   "POS-a492b8b955d7",
+   "POS-d23a138e8ab8",
+   "POS-913baf8ffe96"
+  ],
+  "noPoint": [
+   "POS-73c1c1f0340b",
+   "POS-7fdab0059aa4",
+   "POS-5af13a370e3b",
+   "POS-c101195a816c",
+   "POS-81bf5b01d561",
+   "POS-988387b42a30",
+   "POS-149354003994",
+   "POS-0eab7c7e87e7",
+   "POS-143671b94ec6",
+   "POS-46ea14fe53e6",
+   "POS-31a8815c9ec0",
+   "POS-b0e2e59a090e",
+   "POS-7d7e46e2f9a7",
+   "POS-44b646e9e9da",
+   "POS-fa3c8a07f21b",
+   "POS-1e1761ba9dff",
+   "POS-d4a91f09d10a",
+   "POS-6c4680fd2565",
+   "POS-fcc31c5be93f",
+   "POS-2aa7c6911a3d",
+   "POS-a1dd9e1c7bae",
+   "POS-e033980fd308",
+   "POS-2bf3045d11c6",
+   "POS-08d2521d397e",
+   "POS-3720b88525b8",
+   "POS-43fb1e04ead0",
+   "POS-e9254709d820",
+   "POS-8326d4df1e51",
+   "POS-2688c89079af",
+   "POS-06cf6d8df346",
+   "POS-8705c9a39a81",
+   "POS-674756a24576",
+   "POS-027925c1f14a",
+   "POS-287796455142",
+   "POS-0da556bb3d2a",
+   "POS-329487b7b543",
+   "POS-52e838f66ab5",
+   "POS-7d4967dfad91",
+   "POS-a492b8b955d7",
+   "POS-d23a138e8ab8",
+   "POS-913baf8ffe96"
+  ],
+  "venuesOutsideTheRegister": [
+   "SC-009296",
+   "SC-015907"
+  ],
+  "readAsItsMall": [
+   {
+    "project": "SC-C0139",
+    "mall": "SC-001066"
+   }
+  ]
+ },
+ "olderListMatched": {
+  "LEG-0025": "POS-7d730fb74cac",
+  "LEG-0050": "POS-8281aca8a32b",
+  "LEG-0052": "POS-ba595537a7f5",
+  "LEG-0124": "POS-ee59a4434d68",
+  "LEG-0137": "POS-4da17671e94b",
+  "LEG-0138": "POS-85fe81a54f13",
+  "LEG-0139": "POS-93a4d5a16442",
+  "LEG-0140": "POS-149354003994",
+  "LEG-0151": "POS-de2bdfb81300",
+  "LEG-0165": "POS-330de31ae73b",
+  "LEG-0167": "POS-7b2a0537033f",
+  "LEG-0172": "POS-f0ed746f9dfb",
+  "LEG-0173": "POS-76608afc829f",
+  "LEG-0174": "POS-4f0745a39aa1",
+  "LEG-0175": "POS-7da989b85f61",
+  "LEG-0176": "POS-9a90d475d404",
+  "LEG-0199": "POS-68829d37e8ec",
+  "LEG-0206": "POS-ce58784a6f37",
+  "LEG-0207": "POS-1f414f8d21d2",
+  "LEG-0208": "POS-af031a3b4609",
+  "LEG-0224": "POS-48889107170c",
+  "LEG-0225": "POS-481732b3cf2d",
+  "LEG-0229": "POS-24128ace79e1",
+  "LEG-0230": "POS-08ded5372507",
+  "LEG-0237": "POS-6bdb62eab1de",
+  "LEG-0238": "POS-9e7f1cd1bbf7",
+  "LEG-0239": "POS-5202e527a3bb",
+  "LEG-0240": "POS-9a405af2151a",
+  "LEG-0241": "POS-fe68737b9539",
+  "LEG-0242": "POS-c97fd152c09b",
+  "LEG-0243": "POS-e6419524c2f4",
+  "LEG-0244": "POS-e4a96027fea3",
+  "LEG-0245": "POS-536ee70e3313",
+  "LEG-0246": "POS-258ceb15b05b",
+  "LEG-0248": "POS-442f4090474e",
+  "LEG-0250": "POS-60ed0bafaae6",
+  "LEG-0251": "POS-fb3f4748fea4",
+  "LEG-0253": "POS-789245d39acc",
+  "LEG-0256": "POS-4de8611c8d26",
+  "LEG-0257": "POS-b982725f16a2",
+  "LEG-0263": "POS-156035dbe58b",
+  "LEG-0264": "POS-201722cdfdd7",
+  "LEG-0265": "POS-f05b2edbaa0c",
+  "LEG-0268": "POS-64eeefc3d1e8",
+  "LEG-0271": "POS-0e05d7c927a2",
+  "LEG-0295": "POS-55a341cfcb1a",
+  "LEG-0310": "POS-3b139e322e93",
+  "LEG-0321": "POS-7cb26e4cfe32",
+  "LEG-0324": "POS-7773ca5b47a8",
+  "LEG-0329": "POS-2f48f57c1af9",
+  "LEG-0331": "POS-83e98e58e3e8",
+  "LEG-0333": "POS-6c0361fa30ee",
+  "LEG-0335": "POS-d0d5498efc61",
+  "LEG-0341": "POS-e0f8ea438d9a",
+  "LEG-0349": "POS-0aacd2b30281",
+  "LEG-0350": "POS-66bca58c9563",
+  "LEG-0351": "POS-684cae9b8757"
+ }
+}

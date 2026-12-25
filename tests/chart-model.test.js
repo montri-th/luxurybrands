@@ -10,9 +10,9 @@ const rows=filterRows(source.rows),segments=Object.entries(SEGMENTS).map(([id,na
 
 test('neighborhood ranking uses distinct brands and conserves selected POS scope',()=>{
  const m=buildNeighborhoodChartModel(rows,geo,segments);
- assert.equal(m.totalPos,345);assert.equal(m.totalBrands,113);assert.equal(m.areaCount,10);
- assert.deepEqual(m.areas.slice(0,3).map(a=>[a.id,a.brands,a.pos]),[['siam',57,64],['phrom-phong',51,56],['chit-lom-phloen-chit',45,55]]);
- assert.equal(m.assignedPos,244);assert.equal(m.outsidePos,101);assert.equal(m.assignedPos+m.outsidePos,m.totalPos);
+ assert.equal(m.totalPos,843);assert.equal(m.totalBrands,149);assert.equal(m.areaCount,10);
+ assert.deepEqual(m.areas.slice(0,3).map(a=>[a.id,a.brands,a.pos]),[['siam',92,109],['phrom-phong',87,106],['chit-lom-phloen-chit',67,81]]);
+ assert.equal(m.assignedPos,416);assert.equal(m.outsidePos,427);assert.equal(m.assignedPos+m.outsidePos,m.totalPos);
  for(const a of m.areas)assert.equal(a.exclusiveBrands+a.sharedBrands,a.brands);
 });
 
@@ -27,15 +27,15 @@ test('duplicated real POS raises POS count without inflating neighborhood, cell 
 
 test('exclusive/shared means all assigned selected neighborhoods, including those outside displayed topN',()=>{
  const m=buildNeighborhoodChartModel(rows,geo,segments),display=neighborhoodMatrix(m,{areaLimit:1,segmentLimit:2});
- const siam=m.areas[0];assert.equal(display.areas[0].exclusiveBrands,14);assert.equal(display.areas[0].sharedBrands,43);
+ const siam=m.areas[0];assert.equal(display.areas[0].exclusiveBrands,11);assert.equal(display.areas[0].sharedBrands,81);
  const secondAreas=m.areas.slice(1),expectedShared=siam.brandNames.filter(b=>secondAreas.some(a=>a.brandNames.includes(b))).length;
  assert.equal(siam.sharedBrands,expectedShared);assert.equal(siam.exclusiveBrands,siam.brandNames.length-expectedShared);
- assert.ok(secondAreas.some(a=>a.brandNames.includes('Gucci')));assert.equal(siam.exclusiveBrands+siam.sharedBrands,57);
+ assert.ok(secondAreas.some(a=>a.brandNames.includes('Gucci')));assert.equal(siam.exclusiveBrands+siam.sharedBrands,92);
 });
 
 test('matrix cells are complete for shown dimensions; zero means no selected observations in that cell',()=>{
  const m=buildNeighborhoodChartModel(rows,geo,segments),matrix=neighborhoodMatrix(m,{areaLimit:10,segmentLimit:8});
- assert.equal(matrix.cells.length,matrix.areas.length*matrix.segments.length);assert.equal(matrix.maxBrands,28);
+ assert.equal(matrix.cells.length,matrix.areas.length*matrix.segments.length);assert.equal(matrix.maxBrands,35);
  assert.ok(matrix.cells.some(c=>c.brands===0&&c.pos===0));
  for(const cell of matrix.cells){const members=rows.filter(r=>assignNeighborhood(r,geo)?.properties.id===cell.areaId&&r.segment===cell.segmentId);
   assert.equal(cell.pos,members.length);assert.equal(cell.brands,new Set(members.map(r=>r.brand)).size);}
@@ -71,6 +71,6 @@ test('bubble circle area, rather than radius, is proportional to distinct brand 
 test('missing/empty geometry and rows produce explicit finite empty models',()=>{
  const m=buildNeighborhoodChartModel(null,null,null);assert.equal(m.totalPos,0);assert.equal(m.areaCount,0);assert.equal(m.outsidePos,0);
  assert.deepEqual(neighborhoodMatrix(m).cells,[]);assert.equal(neighborhoodMatrix(m).maxBrands,0);
- const noGeometry=buildNeighborhoodChartModel(rows,undefined,segments);assert.equal(noGeometry.areaCount,0);assert.equal(noGeometry.outsidePos,345);
+ const noGeometry=buildNeighborhoodChartModel(rows,undefined,segments);assert.equal(noGeometry.areaCount,0);assert.equal(noGeometry.outsidePos,843);
  assert.deepEqual(neighborhoodMatrix(buildNeighborhoodChartModel(rows,geo,segments),{areaLimit:0,segmentLimit:0}).cells,[]);
 });

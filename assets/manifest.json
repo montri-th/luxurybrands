@@ -168,8 +168,8 @@
     },
     {
       "path": "data/provinces.geojson",
-      "sha256": "3f99aa1b276342d907f8dade4add44f723e9b7c7bbe0cde93de3003fcc34ca96",
-      "bytes": 85619,
+      "sha256": "74c755e84fed638ad4f9479e1d5d5e10c3a369c20747415acd2aae6ca9931fea",
+      "bytes": 323848,
       "scope": "Province frames for the 9 dataset provinces; OpenGISData-Thailand (CC BY 4.0, DOPA-credited); context and drill-down, not an administrative authority"
     },
     {

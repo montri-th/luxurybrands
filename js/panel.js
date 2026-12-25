@@ -234,7 +234,9 @@ export function renderStore(d) {
         <dt>ย่าน</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : 'นอกย่านที่นิยามไว้'}</dd>
         <dt>รูปแบบ</dt><dd>${esc(d.channel)}</dd>
         <dt>พิกัด</dt><dd><span class="data-number">${esc(coords)}</span><br><span class="hint" title="${esc(d.geometry.note)}">${esc(d.geometry.label)}${d.coLocated ? ` · ร่วมพิกัดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
-        <dt>ตรวจเมื่อ</dt><dd>${esc(thaiDate(r.checkedOn)) || '—'}</dd>
+        <dt>ตรวจเมื่อ</dt><dd>${esc(thaiDate(r.checkedOn)) || '—'}</dd>${d.history?.length ? `
+        <dt>รายการเดิม</dt><dd>${d.history.map(h => `<span class="history-row">${esc(h.row.name || h.row.brand)} ${statusPill(h.status)}<br><span class="hint">ตรวจ ${esc(thaiDate(h.row.checkedOn)) || '—'} · นับรวมในสาขานี้แล้ว</span> ${sourceLink(h.row, 'source', 'หลักฐานเดิม')}</span>`).join('')}</dd>` : ''}${d.matched ? `
+        <dt>จับคู่แล้ว</dt><dd><button type="button" class="link-button" data-action="select-store" data-id="${esc(d.matched.id)}">${esc(d.matched.name || d.matched.brand)}</button><br><span class="hint">รายการที่ค้นใหม่ของแบรนด์นี้ในสถานที่เดียวกัน</span></dd>` : ''}
       </dl>
       <p class="links">${sources.join(' ')} ${logo?.sourceURL ? link(logo.sourceURL, 'โลโก้') : ''}</p>
     </section>

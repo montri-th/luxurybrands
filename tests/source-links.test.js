@@ -40,7 +40,7 @@ test('a venue and a point from a CityMETER record say so in words: no address of
   assert.ok(html.includes('ข้อมูลสถานที่จากระเบียนศูนย์การค้าของ CityMETER') && !html.includes(c.source));
   assert.equal(venueSource(''), '');
   const points = data.rows.filter(r => r.coordinateSource === 'CityMETER shopping centre record');
-  assert.equal(points.length, 156);
+  assert.equal(points.length, 544);
   assert.equal(pointSource(points[0]), '<span class="hint">พิกัดจากระเบียนศูนย์การค้าของ CityMETER</span>');
   assert.match(pointSource({coordinateSource: 'https://example.org/a'}), /<a class="source-link"/);
   assert.ok(renderStore(buildStoreDetail(points[0], scope)).includes('พิกัดจากระเบียนศูนย์การค้าของ CityMETER'));

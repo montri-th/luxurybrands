@@ -263,7 +263,7 @@ function renderPanel(summary = summarize(state.rows, state.data.centers)) {
   let html = '';
   if (mode === 'neighborhood') html = renderNeighborhood(buildNeighborhoodProfile(state.scopeRows, areaById(state.panel.id), state.neighborhoods, state.data.centers, SEGMENT_LIST));
   else if (mode === 'venue') html = renderVenue(buildVenueProfile(state.scopeRows, {mallId: state.panel.id, venue: state.panel.venue, centers: state.data.centers, geojson: state.neighborhoods}));
-  else if (mode === 'store') html = renderStore(buildStoreDetail(rowById(state.panel.id), {rows: state.scopeRows, geojson: state.neighborhoods, centers: state.data.centers}));
+  else if (mode === 'store') html = renderStore(buildStoreDetail(rowById(state.panel.id), {rows: state.scopeRows, records: state.data.rows, geojson: state.neighborhoods, centers: state.data.centers}));
   if (!html) {
     const insight = summarizeAreaInsight(focusMode() === 'explicit' ? state.rows : state.baseRows, state.neighborhoods);
     const overview = buildOverviewInsights(state.baseRows, state.neighborhoods, SEGMENT_LIST);
@@ -938,7 +938,8 @@ function restoreFromURL() {
   const mall = state.data.centers.find(c => c.id === p.get('mall'));
   if (mall && [...$('venue').options].some(o => o.value === mall.name)) $('venue').value = mall.name;
   if (p.get('store') && rowById(p.get('store'))) state.panel = {mode: 'store', id: p.get('store'), venue: ''};
-  else if (p.get('place')) { const c = state.data.centers.find(x => x.id === p.get('place')); if (c) state.panel = {mode: 'venue', id: c.id, venue: c.name}; }
+  // A venue opens by its id here or by its id in the family's venue register (SC-…): the same place either way.
+  else if (p.get('place')) { const id = p.get('place'), c = state.data.centers.find(x => x.id === id) || state.data.centers.find(x => x.externalId === id); if (c) state.panel = {mode: 'venue', id: c.id, venue: c.name}; }
 }
 
 /** Frame what a restored address opened (browser back / forward): the venue's building or point, the store's point. */

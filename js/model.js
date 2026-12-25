@@ -41,6 +41,7 @@ export const CHANNELS = Object.freeze({
   airport_travel_retail: 'Airport duty-free',
   outlet: 'Outlet',
   popup: 'Pop-up',
+  brand_store: 'ร้านของแบรนด์ (brand store)',
   legacy: 'ประวัติเดิม',
 });
 
@@ -54,7 +55,9 @@ export const COHORTS = Object.freeze({
 /**
  * Provinces present in the dataset, keyed by the code CityMETER production uses
  * in its drill-down path (/v3/citymeter/{code}; observed on landometer.com,
- * 2026-10-22: BKK, PKT, CMI, SPK, NBI, CBI, PTE, UDN, NMA). `en` is the value
+ * 2026-10-22: BKK, PKT, CMI, SPK, NBI, CBI, PTE, UDN, NMA; the other codes are
+ * those of the production boundaries as CityMETER · Hotel publishes them, read
+ * 2026-10-23, and the same in CityMETER · Camera Shops). `en` is the value
  * stored in each row's `province` field; `th` is the breadcrumb label.
  */
 export const PROVINCES = Object.freeze([
@@ -67,6 +70,37 @@ export const PROVINCES = Object.freeze([
   {code: 'PTE', th: 'ปทุมธานี', en: 'Pathum Thani'},
   {code: 'UDN', th: 'อุดรธานี', en: 'Udon Thani'},
   {code: 'NMA', th: 'นครราชสีมา', en: 'Nakhon Ratchasima'},
+  // The 30 provinces the December round adds, by the two-digit code of the Department of Provincial Administration.
+  {code: 'AYA', th: 'พระนครศรีอยุธยา', en: 'Phra Nakhon Si Ayutthaya'},
+  {code: 'LRI', th: 'ลพบุรี', en: 'Lop Buri'},
+  {code: 'SRI', th: 'สระบุรี', en: 'Saraburi'},
+  {code: 'RYG', th: 'ระยอง', en: 'Rayong'},
+  {code: 'CTI', th: 'จันทบุรี', en: 'Chanthaburi'},
+  {code: 'CCO', th: 'ฉะเชิงเทรา', en: 'Chachoengsao'},
+  {code: 'PRI', th: 'ปราจีนบุรี', en: 'Prachin Buri'},
+  {code: 'BRM', th: 'บุรีรัมย์', en: 'Buri Ram'},
+  {code: 'SRN', th: 'สุรินทร์', en: 'Surin'},
+  {code: 'UBN', th: 'อุบลราชธานี', en: 'Ubon Ratchathani'},
+  {code: 'KKN', th: 'ขอนแก่น', en: 'Khon Kaen'},
+  {code: 'NKI', th: 'หนองคาย', en: 'Nong Khai'},
+  {code: 'RET', th: 'ร้อยเอ็ด', en: 'Roi Et'},
+  {code: 'SNK', th: 'สกลนคร', en: 'Sakon Nakhon'},
+  {code: 'MDH', th: 'มุกดาหาร', en: 'Mukdahan'},
+  {code: 'LPG', th: 'ลำปาง', en: 'Lampang'},
+  {code: 'CRI', th: 'เชียงราย', en: 'Chiang Rai'},
+  {code: 'NSN', th: 'นครสวรรค์', en: 'Nakhon Sawan'},
+  {code: 'TAK', th: 'ตาก', en: 'Tak'},
+  {code: 'PLK', th: 'พิษณุโลก', en: 'Phitsanulok'},
+  {code: 'RBR', th: 'ราชบุรี', en: 'Ratchaburi'},
+  {code: 'KRI', th: 'กาญจนบุรี', en: 'Kanchanaburi'},
+  {code: 'SPB', th: 'สุพรรณบุรี', en: 'Suphan Buri'},
+  {code: 'NPT', th: 'นครปฐม', en: 'Nakhon Pathom'},
+  {code: 'PBI', th: 'เพชรบุรี', en: 'Phetchaburi'},
+  {code: 'PKN', th: 'ประจวบคีรีขันธ์', en: 'Prachuap Khiri Khan'},
+  {code: 'NST', th: 'นครศรีธรรมราช', en: 'Nakhon Si Thammarat'},
+  {code: 'SNI', th: 'สุราษฎร์ธานี', en: 'Surat Thani'},
+  {code: 'SKA', th: 'สงขลา', en: 'Songkhla'},
+  {code: 'TRG', th: 'ตรัง', en: 'Trang'},
 ]);
 export const provinceByCode = code => PROVINCES.find(p => p.code === String(code || '').toUpperCase()) || null;
 export const provinceByName = en => PROVINCES.find(p => p.en === en) || null;
@@ -80,15 +114,25 @@ export const hasPoint = r => Number.isFinite(r.latitude) && Number.isFinite(r.lo
 export const isClosed = r => r.status === 'permanently closed';
 
 /**
+ * A row of the older list that the register has tied to a refreshed row (`matchedTo`: that row's id): the brand at that
+ * place is counted by the refreshed row, so the older one is evidence, not a second branch.
+ */
+export const isMatchedHistory = r => Boolean(r.matchedTo);
+
+/**
  * Shared filter used by map, counters, charts, panel and table.
  * Default cohort `refresh` = market_refresh rows minus permanently closed and
  * conflict-review rows. Legacy history and closures remain selectable.
+ * `all` counts a branch once: a matched row of the older list stays out of it
+ * and keeps its place under `legacy` (and `closed`), and on the card of the
+ * row it is matched to.
  */
 export function filterRows(rows, f = {}) {
   const q = (f.search || '').trim().toLocaleLowerCase();
   return rows.filter(r => {
     if (f.cohort === 'closed' && !isClosed(r)) return false;
     if (f.cohort === 'legacy' && !r.origin.startsWith('legacy_')) return false;
+    if (f.cohort === 'all' && isMatchedHistory(r)) return false;
     if ((!f.cohort || f.cohort === 'refresh') && (r.origin !== 'market_refresh' || isClosed(r) || r.status === 'closure_conflict_review')) return false;
     if (f.segment && r.segment !== f.segment) return false;
     if (f.province && r.province !== f.province) return false;

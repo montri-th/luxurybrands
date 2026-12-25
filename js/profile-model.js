@@ -131,8 +131,11 @@ export function buildBrandPresence(rows = [], brand, geojson) {
   return {brand: text(brand), pos: stores.length, venues: uniq(stores.map(r => text(r.venue))).length, areas, stores};
 }
 
-/** Detail model for a single point of sale. */
-export function buildStoreDetail(row, {rows = [], geojson, centers = []} = {}) {
+/**
+ * Detail model for a single point of sale. `records` are all rows of the file, whatever the filters leave: the card
+ * shows the rows of the older list matched to this one (`history`), or the refreshed row an older one is matched to.
+ */
+export function buildStoreDetail(row, {rows = [], records = rows, geojson, centers = []} = {}) {
   if (!row) return null;
   const area = assignNeighborhood(row, geojson);
   const center = centers.find(c => c.id === row.mallId) || null;
@@ -142,6 +145,8 @@ export function buildStoreDetail(row, {rows = [], geojson, centers = []} = {}) {
     status: describeStatus(row), geometry: describeGeometry(row),
     segment: SEGMENTS[row.segment] || row.segment || '', channel: CHANNELS[row.channel] || row.channel || '',
     presence: buildBrandPresence(rows, row.brand, geojson),
+    history: records.filter(r => r.matchedTo === row.id).map(r => ({row: r, status: describeStatus(r)})),
+    matched: row.matchedTo ? records.find(r => r.id === row.matchedTo) || null : null,
     coLocated: siblings.length,
   };
 }

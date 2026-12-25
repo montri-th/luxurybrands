@@ -17,7 +17,7 @@ test('overview insights use the chart model and expose the most exclusive area',
   const o = buildOverviewInsights(rows, geojson, segments);
   const m = buildNeighborhoodChartModel(rows, geojson, segments);
   assert.equal(o.areaCount, m.areaCount);
-  assert.equal(o.totalBrands, 113);
+  assert.equal(o.totalBrands, 149);
   assert.equal(o.ranking[0].id, 'siam');
   assert.ok(o.mostExclusive && o.mostExclusive.exclusiveBrands > 0);
   const best = Math.max(...m.areas.map(a => a.exclusiveBrands));

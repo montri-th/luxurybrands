@@ -30,14 +30,16 @@ test('data/provinces.geojson: one frame per dataset province, production codes a
   assert.equal(m.license, 'CC BY 4.0');
   assert.match(m.sourceCommit, /^[0-9a-f]{40}$/);
   assert.match(m.sourceSha256, /^[0-9a-f]{64}$/);
-  assert.equal(m.retrievedOn, '2026-10-22');
-  assert.equal(m.provinces, 9);
+  assert.equal(m.retrievedOn, '2026-10-23');
+  assert.match(m.takenFrom.sha256, /^[0-9a-f]{64}$/);
+  assert.equal(m.provinces, 39);
   assert.equal(provinces.features.find(f => f.id === 'BKK').properties.dopaCode, '10');
 });
 
 test('buildProvinceModel counts distinct brands and rows per province and classes them with the count family', () => {
   const model = buildProvinceModel(rows, provinces);
-  assert.equal(model.provinces.length, 9);
+  assert.equal(model.provinces.length, 39);
+  assert.equal(model.provinces.filter(p => p.brands > 0).length, 39, 'a frame for every province that holds a refreshed row, and only for those');
   const bkk = model.provinces.find(p => p.code === 'BKK');
   const bkkRows = rows.filter(r => r.province === 'Bangkok');
   assert.equal(bkk.pos, bkkRows.length);
@@ -47,7 +49,7 @@ test('buildProvinceModel counts distinct brands and rows per province and classe
   assert.equal(model.classes.max, Math.max(...model.provinces.map(p => p.brands)));
   // Narrow filter: provinces without rows are measured_zero (lowest fill + zero outline), never dropped silently.
   const narrow = buildProvinceModel(rows.filter(r => r.province === 'Phuket'), provinces);
-  assert.equal(narrow.zeroCount, 8);
+  assert.equal(narrow.zeroCount, 38);
   assert.equal(narrow.provinces.find(p => p.code === 'PKT').state, 'measured');
   assert.equal(narrow.provinces.find(p => p.code === 'BKK').state, 'measured_zero');
   assert.equal(buildProvinceModel([], {features: []}).provinces.length, 0);
@@ -75,7 +77,7 @@ test('installProvinceLayers: fill under the first basemap line, outline/selected
   assert.ok(map.sources.get('provinces').def.attribution.includes('CC BY 4.0'));
   const model = layers.update({rows, selectedCode: '', visible: true});
   const feats = map.data.provinces.features;
-  assert.equal(feats.length, 9);
+  assert.equal(feats.length, 39);
   assert.ok(feats.every(f => f.properties.filled === 1 && f.properties.quiet === 0 && f.properties.selected === 0));
   assert.equal(model.provinces.find(p => p.code === 'BKK').selected, false);
   layers.update({rows, selectedCode: 'PKT'});

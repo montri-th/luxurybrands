@@ -44,7 +44,9 @@ test('breadcrumb mirrors production levels: ประเทศไทย › จ�
   assert.equal(provinceNameFrom('SPK'), 'Samut Prakan');
   assert.equal(provinceNameFrom('Bangkok'), 'Bangkok');
   assert.equal(provinceNameFrom('Nowhere'), '');
-  assert.equal(PROVINCES.length, 9);
+  assert.equal(PROVINCES.length, 39);
+  assert.equal(new Set(PROVINCES.map(p => p.code)).size, 39);
+  assert.equal(provinceNameFrom('KKN'), 'Khon Kaen');
 });
 
 test('breadcrumb venue level: inside a core → 4 levels; outside every core → skips ย่าน; store is never a crumb; narrow screens fold the upper levels', () => {

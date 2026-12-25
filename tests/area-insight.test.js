@@ -10,18 +10,18 @@ const geo=JSON.parse(readFileSync(new URL('../data/neighborhoods.geojson',import
 const current=filterRows(data.rows,{cohort:'refresh'});
 const topIds=['siam','phrom-phong','chit-lom-phloen-chit'];
 
-test('default top areas contain 97 distinct brands in 175 of 345 selected POS',()=>{
+test('default top areas contain 139 distinct brands in 296 of 843 selected POS',()=>{
  const insight=summarizeAreaInsight(current,geo);
  assert.deepEqual(insight.areaIds,topIds);
  assert.deepEqual(insight.areas.map(area=>[area.name,area.brands,area.pos]),[
-  ['สยาม',57,64],['พร้อมพงษ์',51,56],['ชิดลม–เพลินจิต',45,55],
+  ['สยาม',92,109],['พร้อมพงษ์',87,106],['ชิดลม–เพลินจิต',67,81],
  ]);
- assert.equal(insight.brands,97);
- assert.equal(insight.totalBrands,113);
- assert.equal(insight.share,97/113*100);
- assert.equal(insight.pos,175);
- assert.equal(insight.totalPos,345);
- assert.equal(insight.assignedPos,244);
+ assert.equal(insight.brands,139);
+ assert.equal(insight.totalBrands,149);
+ assert.equal(insight.share,139/149*100);
+ assert.equal(insight.pos,296);
+ assert.equal(insight.totalPos,843);
+ assert.equal(insight.assignedPos,416);
 });
 
 test('area selection preserves row identity, order and geographic evidence',()=>{
@@ -29,8 +29,8 @@ test('area selection preserves row identity, order and geographic evidence',()=>
  const selected=filterAreaRows(Object.freeze([...current]),geo,new Set(topIds));
  const expected=current.filter(row=>topIds.includes(assignNeighborhood(row,geo)?.id));
  assert.deepEqual(selected,expected);
- assert.equal(selected.length,175);
- assert.equal(new Set(selected.map(row=>row.brand)).size,97);
+ assert.equal(selected.length,296);
+ assert.equal(new Set(selected.map(row=>row.brand)).size,139);
  assert(selected.every(row=>current.includes(row)));
  assert.deepEqual(pointFeatures(selected).features.map(feature=>feature.id),selected.map(row=>row.id));
  assert.equal(JSON.stringify({rows:current,geo}),before);
@@ -107,8 +107,8 @@ test('empty, unavailable and unknown-area selections have finite honest counts',
  const withoutBoundaries=summarizeAreaInsight(current,{type:'FeatureCollection',features:null});
  assert.equal(withoutBoundaries.pos,0);
  assert.equal(withoutBoundaries.assignedPos,0);
- assert.equal(withoutBoundaries.totalPos,345);
- assert.equal(withoutBoundaries.totalBrands,113);
+ assert.equal(withoutBoundaries.totalPos,843);
+ assert.equal(withoutBoundaries.totalBrands,149);
  assert.deepEqual(filterAreaRows(current,geo,new Set()),[]);
  assert.deepEqual(filterAreaRows(current,geo,new Set(['unknown'])),[]);
  assert.deepEqual(filterAreaRows(current,geo,null),[]);
