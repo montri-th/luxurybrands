@@ -143,7 +143,7 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
         <span class="rank-track" aria-hidden="true"><span class="rank-fill" style="width:${Math.max(3, Math.round((a[measure.field] / max) * 100))}%;background:${cls?.fill || 'var(--scale-count-3)'}"></span></span>
         <span class="rank-value data-number" aria-hidden="true">${num(a[measure.field])}</span></button></li>`;
     }).join('')}</ol>
-    ${overview.outsidePos ? `<p class="hint">อีก ${num(overview.outsidePos)} สาขาอยู่นอกย่านที่นิยามไว้</p>` : ''}
+    ${restOfRows(overview)}
   </section>` : (venues.length ? `<section class="panel-section" aria-labelledby="venue-rank-title">
     <div class="section-heading">${heading('venue', 'สถานที่เรียงตามแบรนด์', 'venue-rank-title')}<span class="hint">${num(venues.length)} แห่ง</span></div>
     <ul class="venue-list">${venues.slice(0, 10).map(c => `<li><button type="button" class="venue-row${getVenueLogo({mallId: c.mallId, venue: c.venue}) ? ' has-logo' : ''}" data-action="select-venue" data-id="${esc(c.mallId)}" data-value="${esc(c.venue)}" aria-label="${esc(c.name)} ${num(c.brands)} แบรนด์ ${num(c.pos)} สาขา">${venueLogoMarkup({mallId: c.mallId, venue: c.venue}, {size: 'sm'})}<span class="venue-name">${esc(c.name)}<small>${esc(c.type || c.province || 'ทำเล')}</small></span><span class="venue-count data-number">${num(c.brands)}<small>แบรนด์</small></span></button></li>`).join('')}</ul>
@@ -166,6 +166,13 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
     ${metricTile(overview.areaCount, 'ย่าน', 'area')}
   </section>`;
   return `${aha}${metrics}${groups}${provinceList}${rankList}<p class="hint panel-foot">Luxury Brands Thailand · ตรวจ ${esc(rounds.length > 1 ? rounds.map(r => thaiDate(r.checkedOn)).join(' และ ') : thaiDate(asOf))}</p>`;
+}
+
+/** The rows no ย่าน holds: those whose point is outside every one, and those without a point, which may be inside one. */
+function restOfRows({outsidePos = 0, unplacedPos = 0}) {
+  const outside = Math.max(0, outsidePos - unplacedPos);
+  const parts = [outside ? `อีก ${num(outside)} สาขาอยู่นอกย่านที่นิยามไว้` : '', unplacedPos ? `${outside ? '' : 'อีก '}${num(unplacedPos)} สาขายังไม่มีพิกัด` : ''].filter(Boolean);
+  return parts.length ? `<p class="hint">${parts.join(' · ')}</p>` : '';
 }
 
 /** Provinces listed before the fold. */
@@ -256,7 +263,7 @@ export function renderStore(d) {
     if (site) sites.add(site);
     return sourceLink(r, field, label);
   }).concat(pointSource(r)).filter(Boolean);
-  const coords = hasPoint(r) ? `${r.latitude.toFixed(6)}, ${r.longitude.toFixed(6)}` : 'ยังไม่มีพิกัด';
+  const coords = hasPoint(r) ? `${r.latitude.toFixed(6)}, ${r.longitude.toFixed(6)}` : '';
   return `<section class="detail-head store">
       <button type="button" class="btn quiet back" data-action="back">กลับ</button>
       ${logo ? brandLogoMarkup(r.brand, {className: 'detail-logo', decorative: false}) : ''}
@@ -265,10 +272,10 @@ export function renderStore(d) {
       <p class="subtle">${esc(r.name || r.venue)}</p>
       <p class="store-status">${statusPill(d.status)}</p>
       <dl class="facts">
-        <dt>สถานที่</dt><dd class="fact-venue">${venueLogoMarkup({mallId: r.mallId, venue: r.venue}, {size: 'md'})}<span>${d.center ? `<button type="button" class="link-button" data-action="select-venue" data-id="${esc(r.mallId)}" data-value="${esc(r.venue)}">${esc(r.venue)}</button>` : esc(r.venue)} · ${esc(r.province)}</span></dd>
-        <dt>ย่าน</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : 'นอกย่านที่นิยามไว้'}</dd>
+        <dt>สถานที่</dt><dd class="fact-venue">${venueLogoMarkup({mallId: r.mallId, venue: r.venue}, {size: 'md'})}<span>${d.center ? `<button type="button" class="link-button" data-action="select-venue" data-id="${esc(r.mallId)}" data-value="${esc(r.venue)}">${esc(r.venue)}</button>` : esc(r.venue)} · ${esc(r.province)}${d.venueUnresolved ? '<br><span class="hint">ยังไม่จับคู่กับทะเบียนศูนย์การค้า</span>' : ''}</span></dd>
+        <dt>ย่าน</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : (hasPoint(r) ? 'นอกย่านที่นิยามไว้' : 'ยังระบุไม่ได้ เพราะยังไม่มีพิกัด')}</dd>
         <dt>รูปแบบ</dt><dd>${esc(d.channel)}</dd>
-        <dt>พิกัด</dt><dd><span class="data-number">${esc(coords)}</span><br><span class="hint" title="${esc(d.geometry.note)}">${esc(d.geometry.label)}${d.coLocated ? ` · ร่วมพิกัดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
+        <dt>พิกัด</dt><dd>${coords ? `<span class="data-number">${esc(coords)}</span>` : 'ยังไม่มีพิกัด'}<br><span class="hint" title="${esc(d.geometry.note)}">${coords ? esc(d.geometry.label) : 'นับในรายการและจังหวัด แต่ไม่ปักหมุด'}${d.coLocated ? ` · ร่วมพิกัดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
         <dt>ตรวจเมื่อ</dt><dd>${esc(thaiDate(r.checkedOn)) || '—'}</dd>${d.history?.length ? `
         <dt>รายการเดิม</dt><dd>${d.history.map(h => `<span class="history-row">${esc(h.row.name || h.row.brand)} ${statusPill(h.status)}<br><span class="hint">ตรวจ ${esc(thaiDate(h.row.checkedOn)) || '—'} · นับรวมในสาขานี้แล้ว</span> ${sourceLink(h.row, 'source', 'หลักฐานเดิม')}</span>`).join('')}</dd>` : ''}${d.matched ? `
         <dt>จับคู่แล้ว</dt><dd><button type="button" class="link-button" data-action="select-store" data-id="${esc(d.matched.id)}">${esc(d.matched.name || d.matched.brand)}</button><br><span class="hint">รายการที่ค้นใหม่ของแบรนด์นี้ในสถานที่เดียวกัน</span></dd>` : ''}

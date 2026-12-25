@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {EXTENSION_SEGMENTS, MEASURES, SEGMENT_GROUPS, SEGMENTS, filterRows, isExtension, measureOf, summarize} from '../js/model.js';
 import {groupShares, summarizeAreaInsight} from '../js/area-insight.js';
-import {buildBrandReach, buildOverviewInsights, buildSegmentMix, buildVenueProfile} from '../js/profile-model.js';
+import {buildBrandReach, buildOverviewInsights, buildSegmentMix, buildStoreDetail, buildVenueProfile} from '../js/profile-model.js';
 import {BESIDE, buildAreaModel, labelledAreas} from '../js/map-layers.js';
 import {PROVINCE_LABELS_FEW, buildProvinceModel, provinceRanking} from '../js/provinces.js';
-import {PROVINCES_SHOWN, renderFilterChips, renderOverview, renderVenue} from '../js/panel.js';
+import {PROVINCES_SHOWN, renderFilterChips, renderOverview, renderStore, renderVenue} from '../js/panel.js';
 import {COUNT_SCALE} from '../js/scales.js';
 
 const read = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
@@ -97,4 +97,23 @@ test('the country takes the 41 samples of the scale by rank: no two sizes of pro
   assert.equal(new Set(fills).size, fills.length);
   assert.ok(fills.every(f => COUNT_SCALE.lut.includes(f)));
   assert.deepEqual([classes.min, classes.max], [1, 149]);
+});
+
+test('a row without a point is never said to be outside a neighbourhood: the list and its card say the point is missing', () => {
+  assert.match(overviewOf(rows), /อีก 386 สาขาอยู่นอกย่านที่นิยามไว้ · 41 สาขายังไม่มีพิกัด/);
+  const card = id => renderStore(buildStoreDetail(data.rows.find(r => r.id === id), {rows, records: data.rows, geojson, centers: data.centers}));
+  const open = card('POS-149354003994'), street = card('POS-988387b42a30'), placed = card('POS-442f4090474e');
+  for (const html of [open, street]) {
+    assert.match(html, /<dt>ย่าน<\/dt><dd>ยังระบุไม่ได้ เพราะยังไม่มีพิกัด<\/dd>/); assert.doesNotMatch(html, /นอกย่านที่นิยามไว้/);
+    assert.equal(html.split('ยังไม่มีพิกัด').length - 1, 2, 'once for the neighbourhood, once for the point');
+  }
+  // A counter in an airport whose venue the register left open says so; a street shop has no venue to miss.
+  assert.match(open, /ยังไม่จับคู่กับทะเบียนศูนย์การค้า/); assert.doesNotMatch(street, /ทะเบียนศูนย์การค้า/); assert.doesNotMatch(placed, /ยังไม่จับคู่/);
+});
+
+test('the map of a branch without a point shows its province', () => {
+  const app = text('js/app.js');
+  assert.match(app, /function frameStore\(r[\s\S]*?provinceBounds\(state\.provinces, provinceByName\(r\.province\)\?\.code/);
+  assert.equal(app.split('framePoint(state.map').length - 1, 1, 'one function frames a branch');
+  for (const r of rows.filter(r => !Number.isFinite(r.latitude))) assert.ok(provinces.features.some(f => f.properties.nameEn === r.province || f.properties.code === buildProvinceModel([r], provinces).provinces.find(p => p.pos)?.code), r.id);
 });

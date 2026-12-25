@@ -395,7 +395,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .bar-label { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar-track { display: flex; height: 16px; background: var(--surface-soft); border: 1px solid var(--border-hairline); border-radius: 3px; overflow: hidden; }
 .bar-fill { display: block; height: 100%; box-shadow: inset -1px 0 0 var(--border-default); }
-.bar-fill span { display: inline-block; padding: 0 5px; font: 400 11px/16px var(--font-mono); color: var(--chart-on-fill); }
+.bar-fill span { display: inline-block; padding: 0 5px; font: 400 11px/14px var(--font-mono); vertical-align: top; color: var(--chart-on-fill); }
 .seg-exclusive { background: var(--series-7-fill); }
 .seg-shared { background: var(--series-9-fill); }
 .bar-value { display: grid; justify-items: end; line-height: 1.15; }

@@ -36,6 +36,11 @@ export function describeGeometry(row = {}) {
   return {level: 'provider', label: 'จุดร้านจากผู้ให้บริการแผนที่', note: 'ตรงกับรายการแบรนด์และสถานที่ในรอบล่าสุด'};
 }
 
+/** Channels that stand inside a larger place, so their venue should be one of the CityMETER shopping centre register. */
+const HOSTED = new Set(['mall', 'department_store', 'outlet', 'airport_travel_retail', 'downtown_travel_retail']);
+/** True for a branch in such a place whose venue the register has not settled: the card says so instead of leaving a bare name. */
+export const venueUnresolved = (row = {}) => !text(row.mallId) && HOSTED.has(text(row.channel));
+
 /** Thai status label; closures stay factual and are never softened. */
 export function describeStatus(row = {}) {
   if (isClosed(row)) return {tone: 'closed', label: 'ปิดถาวร', detail: 'พบหลักฐานปิดถาวร'};
@@ -64,6 +69,7 @@ export function buildOverviewInsights(rows = [], geojson, segments = []) {
     totalBrands: model.totalBrands,
     assignedPos: model.assignedPos,
     outsidePos: model.outsidePos,
+    unplacedPos: rows.filter(r => !hasPoint(r)).length,
     ranking: model.areas,
     mostExclusive: mostExclusive ? {id: mostExclusive.id, name: mostExclusive.name, exclusiveBrands: mostExclusive.exclusiveBrands, brands: mostExclusive.brands} : null,
   };
@@ -141,7 +147,7 @@ export function buildStoreDetail(row, {rows = [], records = rows, geojson, cente
     row, area: area ? {id: areaId(area), name: area.properties?.name || ''} : null, center,
     status: describeStatus(row), geometry: describeGeometry(row),
     segment: SEGMENTS[row.segment] || row.segment || '', channel: CHANNELS[row.channel] || row.channel || '',
-    presence: buildBrandPresence(rows, row.brand, geojson),
+    presence: buildBrandPresence(rows, row.brand, geojson), venueUnresolved: !center && venueUnresolved(row),
     history: records.filter(r => r.matchedTo === row.id).map(r => ({row: r, status: describeStatus(r)})),
     matched: row.matchedTo ? records.find(r => r.id === row.matchedTo) || null : null,
     coLocated: siblings.length,

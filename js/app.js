@@ -345,7 +345,7 @@ function selectStore(id, {fly = true, showPopup = false, fromPin = false} = {}) 
   if (state.loaded) { updatePins(); updateSpatialLayers(); }
   if (hasPoint(r) && state.loaded) {
     // A pin click keeps the camera unless the level's preset changed (e.g. model → eye when the store is inside a venue): then re-frame on the store.
-    if (fly || cameraPreset() !== state.lastPreset) framePoint(state.map, [r.longitude, r.latitude], {preset: cameraPreset(), zoom: 16, offset: sheetOffset(), animate: animate()});
+    if (fly || cameraPreset() !== state.lastPreset) frameStore(r, {offset: sheetOffset()});
     state.lastPreset = cameraPreset();
     state.popup?.remove(); state.popup = null;
     if (showPopup && !mobilePortrait()) {
@@ -356,6 +356,10 @@ function selectStore(id, {fly = true, showPopup = false, fromPin = false} = {}) 
       wrap.append(h, p);
       state.popup = new maplibregl.Popup({maxWidth: '280px', offset: 14, closeButton: true}).setLngLat([r.longitude, r.latitude]).setDOMContent(wrap).addTo(state.map);
     }
+  } else if (state.loaded) {
+    state.popup?.remove(); state.popup = null;
+    if (fly) frameStore(r);
+    state.lastPreset = cameraPreset();
   }
   if (!fromPin || mobilePortrait()) openMobilePanel();
   announce(`เลือก ${r.brand} ${r.name || r.venue}`);
@@ -718,9 +722,17 @@ function installSpatialLayers() {
   }
 }
 
+/** A branch at its own point; a branch without one at its province, so that the map and the card speak of the same place. */
+function frameStore(r, {offset = [0, 0], animate: anim = animate()} = {}) {
+  if (!r) return;
+  if (hasPoint(r)) { framePoint(state.map, [r.longitude, r.latitude], {preset: cameraPreset(), zoom: 16, offset, animate: anim}); return; }
+  const b = provinceBounds(state.provinces, provinceByName(r.province)?.code, maplibregl.LngLatBounds);
+  if (b) fitPitched(state.map, b, {preset: 'plan', padding: cameraPadding(), maxZoom: 11, animate: anim});
+}
+
 /** The first view: the linked store or venue, otherwise the overview. */
 function frameFirstView() {
-  if (state.panel.mode === 'store') { const r = rowById(state.panel.id); if (r && hasPoint(r)) framePoint(state.map, [r.longitude, r.latitude], {preset: cameraPreset(), zoom: 16, animate: false}); }
+  if (state.panel.mode === 'store') frameStore(rowById(state.panel.id), {animate: false});
   else if (state.panel.mode === 'venue') { const p = buildVenueProfile(state.scopeRows, {mallId: state.panel.id, venue: state.panel.venue, centers: state.data.centers, geojson: state.neighborhoods}); frameVenue(p, {instant: true}); }
   else fitMap({instant: true});
 }
@@ -901,7 +913,7 @@ function closeMobilePanel() {
     // The sheet covered most of the map: re-frame the selected area with the full screen (3D preset when on).
     else if (wasOpen && state.panel.mode === 'neighborhood' && state.loaded) { const f = selectedNeighborhood(); if (f) fitArea(f); }
     else if (wasOpen && state.loaded && state.panel.mode === 'venue') frameVenue(buildVenueProfile(state.scopeRows, {mallId: state.panel.id, venue: state.panel.venue, centers: state.data.centers, geojson: state.neighborhoods}));
-    else if (wasOpen && state.loaded && state.panel.mode === 'store') { const r = rowById(state.panel.id); if (r && hasPoint(r)) framePoint(state.map, [r.longitude, r.latitude], {preset: cameraPreset(), zoom: 16, animate: animate()}); }
+    else if (wasOpen && state.loaded && state.panel.mode === 'store') frameStore(rowById(state.panel.id));
     updateSpatialLayers();
   }
 }
@@ -960,7 +972,7 @@ function restoreFromURL() {
 /** Frame what a restored address opened (browser back / forward): the venue's building or point, the store's point. */
 function frameOpen() {
   if (state.panel.mode === 'venue') frameVenue(buildVenueProfile(state.scopeRows, {mallId: state.panel.id, venue: state.panel.venue, centers: state.data.centers, geojson: state.neighborhoods}));
-  else { const r = rowById(state.panel.id); if (r && hasPoint(r)) framePoint(state.map, [r.longitude, r.latitude], {preset: cameraPreset(), zoom: 16, offset: sheetOffset(), animate: animate()}); }
+  else frameStore(rowById(state.panel.id), {offset: sheetOffset()});
   state.lastPreset = cameraPreset();
 }
 
