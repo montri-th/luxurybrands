@@ -445,6 +445,9 @@ def main():
     malls_before = [{k: next((m['was'][k] for m in moved if m['venue'] == c['id'] and k in m['was']), v) for k, v in c.items()} for c in data['centers'][:october_malls]]
     if a.published:
         prove(json.loads(Path(a.published).read_text(encoding='utf-8')), before, malls_before, corrections, meta)
+    # The remark on a record and on its point (`note`) stays in the master: until 0.8.17 the file carried it, the page never read it.
+    for r in rows + before:
+        r.pop('note', None)
 
     report = {
         'about': 'Receipts of scripts/build-outlets.py: what was read, what was corrected in the rows of 21 October 2026, and what has no venue or no point. The page does not read this file.',

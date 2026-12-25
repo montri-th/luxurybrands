@@ -36,8 +36,9 @@ test('the counts of the file are the counts of its receipts and of its meta', ()
 });
 
 test('the rows and malls of October are the published ones: with the named corrections undone nothing differs', () => {
-  // SHA-256 of JSON.stringify(rows) and JSON.stringify(centers) of data/luxury.json as release 0.8.17 published it.
-  const ROWS = 'b73856073698086dc47759c4233225b3350f9c06026247c8a90a3652b7b7ad4a', CENTERS = '1d94e6b4c2591fa436ae1a300301fab88fd54d4b457acb6c3ac99bb82bbd03ec';
+  // SHA-256 of JSON.stringify(rows) and JSON.stringify(centers) of data/luxury.json as release 0.8.17 held it, the rows without their
+  // `note`: the remark on a record stays in the master since 0.9.0 (the page never read it).
+  const ROWS = '360c61baf95a57fa438262a8eb2408c47f9d53ef5b619452c5a1fea2d4460c53', CENTERS = '1d94e6b4c2591fa436ae1a300301fab88fd54d4b457acb6c3ac99bb82bbd03ec';
   const rows = october.map(({matchedTo, ...r}) => (corrected.has(r.id) ? {...r, ...corrected.get(r.id).was} : r));
   assert.equal(rows.length, 565);
   assert.equal(sha256(rows), ROWS);
@@ -67,7 +68,6 @@ test('every correction names its evidence and is what the file holds; a moved po
 
 test('a row of December has the page’s fields and words, and nothing that is not published', () => {
   const FIELDS = Object.keys(october[0]);
-  const notes = new Set();
   for (const r of december) {
     assert.deepEqual(Object.keys(r), FIELDS, r.id);
     assert.deepEqual([r.status, r.origin, r.checkedOn, r.conflict], ['source_listed', 'market_refresh', '2026-12-19', false], r.id);
@@ -76,9 +76,8 @@ test('a row of December has the page’s fields and words, and nothing that is n
     assert.match(r.source, /^https:\/\//, r.id);
     assert.doesNotMatch(r.source + r.coordinateSource, /docs\.google\.com|drive\.google\.com/, r.id);
     assert.doesNotMatch(r.venue, /\b(?:Road|Rd\.?|ถนน\S*)\s+\d|เลขที่/, `${r.id}: a road, not a house number`);
-    notes.add(r.note.replace(/^(จุดอ้างอิงโครงการ ).*?( •)/, '$1…$2'));
   }
-  assert.equal(notes.size, 7, 'the note says how precise the point is, in the register’s own seven sentences');
+  assert.ok(data.rows.every(r => !('note' in r)), 'the remark on a record stays in the master');
   assert.equal(december.filter(r => r.channel === 'brand_store').length, 3);
 });
 
