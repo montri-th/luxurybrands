@@ -1,7 +1,7 @@
 {
   "artifact": "CityMETER Luxury Brands — 3D-first, neighborhood-first retail presence map",
-  "productVersion": "0.8.17",
-  "updatedOn": "2026-10-22",
+  "productVersion": "0.9.0",
+  "updatedOn": "2026-12-25",
   "ldsVersion": "0.9.7",
   "release": "v0.9.7-owner.1",
   "revision": "standalone-0.9.7-r1",
@@ -21,7 +21,7 @@
     "analytical": "js/scales.js — count family, 41-sample LUT, scaleVersion 4ff5c1fb4be71ecd13c48685b38371b528bcd4ce369ce964a75354c2eb4d0980, identical HEX on both themes",
     "notDistributed": "full LDS library, other analytical families, Location Intelligence profile scales"
   },
-  "firstAha": "share of distinct brands held by the top three neighborhoods, computed per selection; the map opens in the 3D city preset with those three areas focused automatically and the rest of the city quiet",
+  "firstAha": "share of distinct brands held by the top three neighborhoods, computed per selection and said for the main group and for beauty and accessible premium; when the filters leave one brand, its branches and where they are; the map opens in the 3D city preset with those three areas focused automatically and the rest of the city quiet",
   "focusAndQuiet": {
     "ownerInstruction": "2026-10-22: show detail only for the focused part; keep the rest quiet; the first view is 3D with the top-3 areas focused; style classy and simplified like an architectural model",
     "implementation": "app.js focus modes (auto/explicit/none); map-layers.js filled/quiet properties; pins.js context pins; massing.js quiet city tier vs rounded focus tier; camera.js presets; venue-xray.js keeps the venue solid visible on top of the 3D pass; provinces.js frames below zoom 9"
@@ -36,8 +36,8 @@
     "empty, map-failure and load-error paths with actions"
   ],
   "validation": {
-    "status": "release 0.5 verification recorded in handoff/VERIFICATION.md",
-    "unitTests": 96,
+    "status": "release 0.9.0 verification recorded in handoff/VERIFICATION.md",
+    "unitTests": 218,
     "renderedHarness": "Playwright + vendored MapLibre + stub TileJSON + synthetic OpenMapTiles-schema tiles; 1280×800 and 390×844; light and dark",
     "liveChecks": "see handoff/VERIFICATION.md (0.5 and 0.4 sections) — real-tile look confirmed only there",
     "scope": "Applied LDS assets, fonts and actual rendered interfaces. No blanket LDS, CVD, native-device or market-completeness claim."
@@ -54,12 +54,12 @@
     "layerOrder": "landcover/water → data fill (before waterway) → 2D footprints → roads → massing + host buildings (before water-name) → labels → outlines/pins/logos",
     "massing": "city tier = native fill-extrusion from the building source-layer in --basemap-massing-quiet (3D only, zoom ≥ 13); focus tier = same tiles decoded, offset outward and corner-rounded so they enclose the original, in --basemap-massing-focus (display-only answer to maplibre-style-spec #1047); OSM twins of host buildings hidden by feature id",
     "camera": "plan (pitch 0) · city (pitch 56, bearing 28) · model (pitch 60, FOV 14, near-axonometric) for a neighborhood, fitted to fill the frame · eye (pitch 75, FOV 24 = two-point perspective with the horizon kept outside the frame; MapLibre 5.6.2 draws fill-extrusion wrongly once the horizon enters) as the venue-level default, framed on the venue's host building",
-    "choropleth": "count family, five equal-interval classes from the current maximum, fill-opacity 1 beneath the basemap's first line layer, off at zoom ≥ 14.5, EVID-05 measured / measured_zero / out_of_scope",
+    "choropleth": "count family, all 41 samples by rank among the values on screen (equal values share a sample; the legend is the ramp with real values at some samples), fill-opacity 1 beneath the basemap's first line layer, off at zoom ≥ 14.5, EVID-05 measured / measured_zero / out_of_scope",
     "pins": "one declared point-of-sale row per pin; zoom tiers <12 / 12–14 / ≥14; context pins grey and logo-less; screen displacement with leader lines, source coordinates unchanged",
     "logos": "≤ 250, only at zoom ≥ 14 and only inside the focus",
     "venues": "source building footprints/parts with explicit height provenance in map.activeLayer; unknown heights use a marked 3 m display slab; visible in plan and 3D",
     "neighborhoods": "frozen named analytical road/river envelopes with production province codes; no arbitrary radius components; no claimed consumer consensus",
-    "breadcrumb": "ประเทศไทย › จังหวัด › ย่าน › สถานที่; province codes BKK PKT CMI SPK NBI CBI PTE UDN NMA as observed on landometer.com 2026-10-22; venue id = CityMETER Shopping Center id; ย่าน of a venue by point-in-polygon; store is the heading, not a crumb",
+    "breadcrumb": "ประเทศไทย › จังหวัด › ย่าน › สถานที่; province codes BKK PKT CMI SPK NBI CBI PTE UDN NMA as observed on landometer.com 2026-10-22, the other 30 as the CityMETER demo family writes them; venue id = CityMETER Shopping Center id (39 malls of October) or the id of the public venue register (SC-…, VN-…); ย่าน of a venue by point-in-polygon; store is the heading, not a crumb",
     "venueLevel": "only the venue's rows carry detail (blue host, category pins, logos); other venues' buildings fall back to quiet massing and their pins to grey context dots; SCENE.eye lowers massing opacity (city 0.16 / focus 0.62) and buildings standing between the camera and the venue are drawn at 0.14 opacity; the city tier is 0.22 elsewhere and fades to the ground tone by distance from the focus (500 → 2200 m)",
     "areaLabels": "ink chips (--area-label-* tokens, display font, square area glyph, light count badge) clearly distinct from the white logo boxes; quiet labels at 72% opacity"
   },
@@ -69,10 +69,10 @@
     "manifest": "assets/brand-logos-manifest.json"
   },
   "chartContract": {
-    "matrix": "table-layout fixed with a colgroup; every cell the same size; caption says size carries no meaning; cell tint = count class"
+    "matrix": "table-layout fixed with a colgroup; every cell the same size; caption says size carries no meaning; cell tint = count sample by rank; a number that reaches 4.5:1 with neither ink stands on a plate"
   },
   "copy": "short natural Thai without on-screen caveats: แบรนด์ / สาขา (one point-of-sale record) / สถานที่ / ย่าน; legend symbols on metric tiles",
-  "countryView": "provinces holding brands are framed and filled by their own count classes below zoom 9 (data/provinces.geojson, OpenGISData-Thailand CC BY 4.0), with ink-chip labels and a panel list; each is a drill-down into the จังหวัด filter",
+  "countryView": "the 39 provinces holding brands are framed and filled by their own count ramp below zoom 9 (data/provinces.geojson, OpenGISData-Thailand CC BY 4.0), with ink-chip labels (the ten with most while the whole country is on screen, then all that have room; none at zero) and a panel list (eight open, the rest behind one press); each is a drill-down into the จังหวัด filter",
   "venueVisibility": "host extrusion installed before every massing tier (MapLibre depth order = draw order) and drawn again on top by the venue x-ray custom layer (scissored depth clear) — visible and clickable at any pan, pitch or zoom",
-  "venueLogos": "identity support from the research sheet registry (sheet registry of 50 files; 33 verified sha256 in 0.5.0, 17 declared pending in meta.pending) in the venue heading, venue rows and store facts; the venue name stays the record"
+  "venueLogos": "identity support from the research sheet registry (sheet registry of 50 files; 33 verified sha256 in 0.5.0, 14 more since 0.8.0 from the demo family by sha256, 3 pending) and, since 0.9.0, for 40 of the 63 later venues the logo the family shows for the same venue id (assets/venue-logos-register.svg), in the venue heading, venue rows and store facts; the venue name stays the record"
 }

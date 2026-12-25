@@ -1,6 +1,6 @@
 # CityMETER Luxury Brands — Implementation Plan
 
-รุ่นส่งต่อ 0.5 · ปรับเอกสาร 22 ตุลาคม 2569 · ข้อมูลตรวจถึง 21 ตุลาคม 2569 · ใช้คู่กับ [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md), [PRODUCT_STATEMENT.md](../PRODUCT_STATEMENT.md) และ [implementation-plan.json](implementation-plan.json)
+รุ่นส่งต่อ 0.9 · ปรับเอกสาร 25 ธันวาคม 2569 · ข้อมูลตรวจ 21 ตุลาคม และ 19 ธันวาคม 2569 · ใช้คู่กับ [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md), [PRODUCT_STATEMENT.md](../PRODUCT_STATEMENT.md) และ [implementation-plan.json](implementation-plan.json)
 
 รุ่น 0.3 เปลี่ยนประสบการณ์แรกเป็น **เมือง 3 มิติที่โฟกัส 3 ย่านอันดับต้นทันที** บน basemap กระดาษที่สร้างเอง มีมวลอาคารสองชั้น (เมืองเงียบ / ย่านโฟกัสมุมโค้ง) กล้องแบบโมเดลเมืองและมุมสถาปนิก breadcrumb ที่ใช้รหัสจังหวัดของ production และตาราง matrix ช่องเท่ากัน พร้อม Product Statement ที่เขียนใหม่เป็น winning strategy รุ่น 0.4 (รอบสองของวันเดียวกัน) แก้ให้อาคารของสถานที่มองเห็นและกดได้เสมอ (ลำดับวาดของชั้น 3D + venue x-ray) เพิ่มกรอบจังหวัดพร้อม drill-down สำหรับมุมมองทั้งประเทศ และ pictogram จริงบน metric tiles (ข้อยกเว้นทดลองจาก LDS nav-7) รุ่น 0.5 นำโลโก้สถานที่จากทะเบียนของชีต research มาใช้ในแผง รายการ และรายละเอียดร้าน เป้าหมายของแผนนี้คือให้ developer หรือ coding agent รับช่วงต่อได้โดยไม่ต้องเดาสถานะ และรู้ว่าอะไรคือ display-only กับอะไรคือข้อมูล
 
@@ -39,6 +39,8 @@ Static HTML/CSS และ JavaScript ES modules ไม่มี build step ไ�
 | `styles.css`, `logos.css`, `navigation.css`, `assets/theme.css` | layout/panel/map chrome/charts/crumbs/toolbar, logo vars, icons/help, LDS tokens + **basemap tokens** | token-only colours |
 | `scripts/build-handoff.mjs`, `scripts/verify-live.mjs` | manifest + ZIP, live byte attestation | hash จาก bytes จริง; ตรวจ live ก่อนอ้างว่าเผยแพร่ |
 | `js/venue-logos.js` | **ใหม่ 0.5** ทะเบียนโลโก้สถานที่: ตรวจ record, ค้นด้วย center id / ชื่อตรงตัว, markup กล่องพื้นรอง + บทบาท | ไม่ fuzzy; ชื่อสถานที่ยังเป็นตัวตน; ทะเบียนหายแค่ไม่มีกล่อง |
+| `scripts/build-outlets.py` | **ใหม่ 0.9.0** สร้าง `data/luxury.json`, รายชื่อสาขาใน `data/venue-buildings.geojson` และใบรับ `data/build-report.json` จากชีตวิจัยที่ส่งออก | พิสูจน์แถวเดือนตุลาคมก่อนเพิ่มแถวใหม่; `--check` เทียบทีละไบต์; ไม่เผยแพร่ที่อยู่ หมายเหตุ หรือรหัสชีต |
+| `scripts/attach-family-venue-logos.py` | โลโก้สถานที่ที่เดโมอื่นของครอบครัวมีแล้ว: ไฟล์ที่ทะเบียนรอโอน (ตาม SHA-256) และสถานที่ที่ทะเบียนไม่มี (ตามรหัสสถานที่) | ไม่จับคู่ด้วยชื่อ; รันซ้ำเมื่อ `centers` เปลี่ยน |
 | `scripts/build-venue-logos.py` | สร้าง `data/venue-logos.json`, `assets/venue-logos/`, `assets/venue-logos-manifest.json` จาก manifest ของชีต | ตรวจ sha256 ก่อนคัดลอก; วิเคราะห์พื้นรองจากงานศิลป์ |
 | `scripts/extract-provinces.mjs`, `scripts/build-pictogram-font.py` | สร้าง `data/provinces.geojson` (จาก OpenGISData-Thailand) และฟอนต์ pictogram 8 glyph (จาก Material Symbols Rounded) | บันทึก provenance (commit, sha256, วันที่) ใน metadata/manifest |
 
@@ -61,6 +63,8 @@ Static HTML/CSS และ JavaScript ES modules ไม่มี build step ไ�
 | P21 | โลโก้สถานที่จากชีต research: ทะเบียน ไฟล์ตรวจแล้ว ตำแหน่งในแผง | done (ไฟล์ 33/50; ที่เหลือ N16) | `tests/venue-logos.test.js` (validation, lookup, markup, ทุกไฟล์ในทะเบียนตรง sha256, ทะเบียนบางส่วนต้องประกาศ `meta.pending`); live |
 | P22 | ตรวจ 0.5, release, live attestation, bundle | done | `VERIFICATION.md` (0.5: live checks บน 8be2af5, attestation 122/122 บน 8be2af5 และ b6ac5dd), `RELEASE_RECEIPT.json` ใน bundle |
 | P20 | ตรวจ 0.4, release, live attestation, bundle | done | `VERIFICATION.md` (0.4: unit 92, harness, live 778a32a + 8b2e01b), `RELEASE_RECEIPT.json` ใน bundle |
+| P23 | รอบอ่าน 19 ธ.ค. 2569: ตัวสร้างข้อมูลใน repo, 498 สาขา, 63 สถานที่ใหม่, รายการเดิมที่จับคู่แล้วไม่นับซ้ำ | done | `data/build-report.json`; `tests/outlets.test.js` |
+| P24 | หน้าแรกและมุมมองประเทศสำหรับ 39 จังหวัด: 41 ตัวอย่างสีตามอันดับ ป้ายและรายการจังหวัด สองกลุ่มแบรนด์ แบรนด์เดียวอ่านเป็นสาขา | done | `tests/first-screen.test.js`; `VERIFICATION.md` (0.9.0) |
 
 ## งานถัดไปที่แนะนำ (backlog สำหรับ vibe coding)
 
@@ -82,6 +86,9 @@ Static HTML/CSS และ JavaScript ES modules ไม่มี build step ไ�
 | N14 | ขยาย x-ray ไปยังอาคารของร้านที่เลือกในระดับย่าน และ flow sheet บนมือถือ; วัดประสิทธิภาพ scissored clear บน GPU ต่ำ | frontend |
 | N15 | โลโก้สถานที่บนแผนที่ (ชิปที่จุดสถานที่ในโฟกัส zoom 13.5–16 จัดการชนกัน) และหาโลโก้ The Mall Ramkhamhaeng ที่ยังขาด | frontend + data owner |
 | N16 | ย้ายไฟล์โลโก้ที่เหลือ 17 ไฟล์ตาม `meta.pending` (sha256 ตามชีต) เข้าชุดติดตั้ง แล้วรัน `scripts/build-venue-logos.py` ใหม่ให้ทะเบียนเป็น `complete`; ไม่ต้องแก้โค้ด | data owner |
+| N17 | โลโก้ของสถานที่ใหม่ 23 แห่งที่ยังไม่มีไฟล์ในเดโมใด (`data/venue-logo-links.json → register.without`) | data owner |
+| N18 | รอบทบทวนของทะเบียน: 50 แถวที่ยังไม่รู้สถานที่ 41 แถวที่ยังไม่มีพิกัด 159 รายการเดิมที่ยังไม่จับคู่ และตรวจซ้ำสาขาที่แหล่งระบุว่าปิดชั่วคราว (BOYY Central Embassy) | data owner |
+| N19 | ลิงก์จาก CityMETER · Shopping Center มาที่หน้านี้อ่าน `centers[].externalId` ด้วย เพื่อให้สถานที่ใหม่ 63 แห่งที่ใช้รหัส `SC-` ได้ลิงก์ | frontend (Shopping Center) |
 
 ## เกณฑ์รับงาน
 
@@ -113,12 +120,13 @@ Static HTML/CSS และ JavaScript ES modules ไม่มี build step ไ�
 | AC26 | Pictogram | metric tiles หัวข้อ และป้ายจังหวัดแสดง pictogram 8 แบบเมื่อฟอนต์โหลดแล้วเท่านั้น (`pictograms-ready`); ไม่มีฟอนต์ ข้อความอ่านได้เหมือนเดิม; nav-7 bytes ไม่เปลี่ยน |
 | AC27 | โลโก้สถานที่ | สถานที่ที่มีลิงก์ในทะเบียนแสดงโลโก้ที่หัวแผง (พร้อมคำบอกบทบาทเมื่อเป็นโลโก้โครงการแม่/เครือ) แถวรายการสถานที่ และช่องสถานที่ของร้าน; ไม่มีลิงก์ = ไม่มีกล่อง; ทุกไฟล์ตรง sha256 ของทะเบียน; ไม่มีลิงก์ Drive; ชื่อสถานที่ไม่เปลี่ยน |
 | AC22 | โฟกัสระดับสถานที่ + ฉากมองทะลุ | เปิดสถานที่ (หรือร้านในสถานที่) แล้วเฉพาะอาคารของสถานที่นั้นเป็นสีน้ำเงิน เฉพาะแถวของสถานที่มีหมุดสีประเภท/โลโก้ แถวอื่นเป็นจุดเทา; มวลอาคารเมือง opacity 0.16 (ปกติ 0.22 + จางตามระยะ) ชั้นโฟกัส 0.62; อาคารที่ยืนระหว่างกล้องกับสถานที่วาดที่ 0.14; ออกจากระดับสถานที่แล้วคืนค่าทั้งหมด |
+| AC28 | รอบข้อมูลใหม่ | `scripts/build-outlets.py --check` ผ่าน; แถวเดือนตุลาคมเหมือนที่เผยแพร่นอกจากการแก้ในใบรับ; ทุก `mallId` เปิดสถานที่ได้; แถวไม่มีพิกัดไม่มีหมุดและไม่ถูกบอกว่าอยู่นอกย่าน; รายการเดิมที่จับคู่แล้วไม่นับซ้ำ |
 
 ## วิธีพัฒนาและทดสอบ
 
 ```sh
 npm start        # http://127.0.0.1:4173/
-npm test         # 96 unit tests บนข้อมูลจริงและ fixture tile
+npm test         # 218 unit tests บนข้อมูลจริงและ fixture tile
 npm run handoff:manifest   # เขียน handoff/handoff-manifest.json จาก bytes จริง
 npm run handoff:bundle     # + dist/CityMETER-Luxury-Brands-Developer-Handoff.zip
 npm run verify:live        # เทียบ SHA-256 ของไฟล์บน GitHub Pages กับ manifest

@@ -3,8 +3,8 @@
   "schemaVersion": "1.3.0",
   "documentType": "implementation-plan",
   "productId": "citymeter-luxury-brands",
-  "productVersion": "0.8.17",
-  "updatedOn": "2026-10-22",
+  "productVersion": "0.9.0",
+  "updatedOn": "2026-12-25",
   "brief": "product-brief.json",
   "statement": "product-statement.json",
   "humanPlan": "IMPLEMENTATION_PLAN.md",
@@ -678,6 +678,49 @@
         "RELEASE_RECEIPT.json (bundle envelope)"
       ],
       "status": "done"
+    },
+    {
+      "id": "P23",
+      "title": "Round of 19 December 2026: the data builder in the repository, 498 outlets, 63 new venues, matched older rows counted once",
+      "dependsOn": [
+        "P22"
+      ],
+      "acceptanceCriteria": [
+        "AC28"
+      ],
+      "files": [
+        "scripts/build-outlets.py",
+        "data/luxury.json",
+        "data/venue-buildings.geojson",
+        "data/build-report.json",
+        "data/provinces.geojson",
+        "js/model.js",
+        "tests/outlets.test.js"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "P24",
+      "title": "First screen and country view for 39 provinces: 41 samples by rank, province labels and list, two brand groups, one brand read by its branches, branches without a point",
+      "dependsOn": [
+        "P23"
+      ],
+      "acceptanceCriteria": [
+        "AC14",
+        "AC25",
+        "AC28"
+      ],
+      "files": [
+        "js/scales.js",
+        "js/provinces.js",
+        "js/map-layers.js",
+        "js/area-insight.js",
+        "js/profile-model.js",
+        "js/panel.js",
+        "js/app.js",
+        "tests/first-screen.test.js"
+      ],
+      "status": "done"
     }
   ],
   "acceptanceCriteria": [
@@ -869,6 +912,13 @@
       "expected": "A venue with a registry link shows its logo in the heading (with the role caption for parent-complex / shared marks), in overview and neighborhood venue rows and in the store facts; venues without a link show no box; every asset file matches its registry sha256; no Drive or private URLs in the registry; the venue name is unchanged everywhere",
       "verificationType": "browser + unit",
       "result": "see VERIFICATION.md"
+    },
+    {
+      "id": "AC28",
+      "scenario": "A new round of outlets",
+      "expected": "scripts/build-outlets.py --check passes; the October rows equal the published ones except for the corrections in the receipts; every mallId opens a venue; a row without a point has no pin and is never said to be outside a neighborhood; an older row matched to a refreshed one is not counted twice",
+      "verificationType": "unit + browser",
+      "result": "see VERIFICATION.md"
     }
   ],
   "developerWorkflow": [
@@ -977,6 +1027,24 @@
       "id": "N16",
       "title": "Transfer the 17 pending venue-logo files (meta.pending, sha256 from the sheet) into the install set and rerun scripts/build-venue-logos.py so the registry becomes complete; no code change",
       "ownerRole": "data owner",
+      "status": "proposal"
+    },
+    {
+      "id": "N17",
+      "title": "Logos of the 23 new venues no demo of the family has a file for (data/venue-logo-links.json register.without)",
+      "ownerRole": "data owner",
+      "status": "proposal"
+    },
+    {
+      "id": "N18",
+      "title": "Review round of the register: 50 rows without a settled venue, 41 without a point, 159 older rows unmatched, and the outlet its source calls temporarily closed (BOYY Central Embassy)",
+      "ownerRole": "data owner",
+      "status": "proposal"
+    },
+    {
+      "id": "N19",
+      "title": "CityMETER · Shopping Center links here only when centers[].id equals its production id; read centers[].externalId too, so that the 63 venues that carry the register id get their link",
+      "ownerRole": "frontend (Shopping Center)",
       "status": "proposal"
     }
   ]

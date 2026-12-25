@@ -124,3 +124,16 @@ test('the page is Thai: a province is said in Thai wherever the panel names one'
   assert.match(renderVenue(buildVenueProfile(rows, {mallId: 'SC-002835', venue: 'Central Khonkaen', centers: data.centers, geojson})), /เซ็นทรัล ขอนแก่น · ขอนแก่น/);
   assert.match(renderFilterChips({province: 'Chonburi'}, {}), /<span>ชลบุรี<\/span>/);
 });
+
+test('the documents quote the numbers of the file: the finding, its two sides and the counts of the round', () => {
+  const insight = summarizeAreaInsight(rows, geojson), shares = groupShares(rows, geojson, insight.areaIds), n = x => x.toLocaleString('en-US');
+  const snapshot = read('handoff/product-brief.json').firstAha.defaultSnapshot, receipts = read('data/build-report.json').counts;
+  assert.deepEqual([snapshot.areas, snapshot.brands, snapshot.totalBrands, snapshot.sharePercentDisplayed, snapshot.pos, snapshot.totalPos, snapshot.assignedPos, snapshot.unplacedPos],
+    [insight.areaIds, insight.brands, insight.totalBrands, Math.round(insight.share), insight.pos, insight.totalPos, insight.assignedPos, rows.filter(r => !Number.isFinite(r.latitude)).length]);
+  assert.deepEqual([snapshot.mainGroup, snapshot.extensionGroup], [shares.main, shares.extension]);
+  const said = `${Math.round(insight.share)}%`, count = `${insight.brands} จาก ${insight.totalBrands}`, main = `${shares.main.brands} จาก ${shares.main.totalBrands} แบรนด์`;
+  for (const path of ['PRODUCT_STATEMENT.md', 'docs/BUILD_CARD.md']) for (const quote of [said, count, main]) assert.ok(text(path).includes(quote), `${path}: ${quote}`);
+  const {meta} = data;
+  for (const quote of [n(meta.records), n(meta.distinctRecords), `${meta.refreshWithCoordinates}/${meta.refreshRows}`, String(rows.length), `${insight.assignedPos}/${rows.length}`]) assert.ok(text('README.md').includes(quote), `README.md: ${quote}`);
+  for (const quote of [n(meta.records), n(meta.distinctRecords), `${meta.refreshWithCoordinates}/${meta.refreshRows}`, `**${meta.shoppingCenters} ศูนย์และสถานที่**`, `${receipts.inHostBuildings}/${receipts.refreshed}`]) assert.ok(text('DATA_METHOD.md').includes(quote), `DATA_METHOD.md: ${quote}`);
+});

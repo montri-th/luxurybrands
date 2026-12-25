@@ -3,9 +3,9 @@
   "schemaVersion": "1.3.0",
   "documentType": "product-brief",
   "productId": "citymeter-luxury-brands",
-  "productVersion": "0.8.17",
+  "productVersion": "0.9.0",
   "updatedOn": "2026-10-22",
-  "datasetCheckedOn": "2026-10-21",
+  "datasetCheckedOn": "2026-12-19",
   "language": "th-TH",
   "productName": "CityMETER · Luxury Brands",
   "repository": "https://github.com/montri-th/luxurybrands",
@@ -129,14 +129,19 @@
         "phrom-phong",
         "chit-lom-phloen-chit"
       ],
-      "brands": 97,
-      "totalBrands": 113,
-      "sharePercent": 85.8,
-      "sharePercentDisplayed": 86,
-      "pos": 175,
-      "totalPos": 345,
-      "assignedPos": 244
+      "brands": 139,
+      "totalBrands": 149,
+      "sharePercent": 93.3,
+      "sharePercentDisplayed": 93,
+      "pos": 296,
+      "totalPos": 843,
+      "assignedPos": 416,
+      "unplacedPos": 41,
+      "mainGroup": {"brands": 103, "totalBrands": 113, "pos": 217, "totalPos": 470},
+      "extensionGroup": {"brands": 36, "totalBrands": 36, "pos": 79, "totalPos": 373}
     },
+    "groups": "the finding is said for both sides of the brand groups (js/area-insight.js#groupShares): main = luxury designers, fine jewellery, watches, upscale streetwear, Thai designers, curated retailers; extension = beauty and fragrance, accessible premium; the action “ไม่รวมบิวตี้และพรีเมียม” sets the filter segment=main",
+    "oneBrand": "when the filters leave one brand its share would always be 100%: the finding counts its branches and names the provinces, neighborhoods or venues (js/profile-model.js#buildBrandReach, js/panel.js#brandAha); the map, the legend, the labels and the ranks count branches too (js/model.js#measureOf)",
     "requirements": [
       "No login, sharing or geolocation prerequisite",
       "Core dataset and neighborhood boundaries enable the area Aha; counts and table still work without boundaries; the map vendor and tiles load separately",
@@ -153,7 +158,7 @@
         "quiet": "other areas outline-only with quiet labels; rows outside focus are grey context dots without logos; city massing in the quiet tone; no logos below zoom 14"
       },
       "overviewAll": {
-        "focus": "all defined areas filled by distinct brands (count family, 5 equal-interval classes), labels with counts",
+        "focus": "all defined areas filled by distinct brands (count family, 41 samples by rank), labels with counts",
         "quiet": "pins are size-tiered dots; city massing only; no rounded focus massing"
       },
       "neighborhood": {
@@ -169,14 +174,14 @@
         "quiet": "other venues' rows are grey context dots; their host buildings are not drawn as data and fall back to quiet/focus massing; SCENE.eye lowers massing opacity (city 0.16, focus 0.62) and buildings between the camera and the venue move to the 0.14-opacity occluder layer; the city tier also fades to the ground tone with distance from the focus"
       },
       "countryAll": {
-        "focus": "below zoom 9: province frames filled by distinct brands per province (count family, 5 equal-interval classes of their own), ink-chip province labels with counts, legend “จังหวัด · จำนวนแบรนด์”, panel list “จังหวัดที่มีแบรนด์”",
+        "focus": "below zoom 9: frames of the 39 provinces filled by distinct brands per province (count family, 41 samples by rank among the provinces), ink-chip labels with counts for the ten provinces with most below zoom 6 and for all that have room above it, none at zero, legend “จังหวัด · จำนวนแบรนด์”, panel list “จังหวัดที่มีแบรนด์”",
         "quiet": "provinces without rows in the dataset are not drawn (out_of_scope); with a จังหวัด filter the other frames are outline-only (quiet); from zoom 9 the frames are outlines until zoom 12 and the neighborhoods carry the scale"
       }
     },
     "choropleth": {
       "scaleId": "count",
       "metric": "distinct brand labels per defined neighborhood within scopeRows",
-      "classification": "equal-interval, 5 classes from the current maximum, integer closed intervals shown in the legend",
+      "classification": "all 41 samples of the scale by rank among the values on screen (js/scales.js#buildCountClasses, method rank): equal values share a sample, the lowest value opens the ramp and the highest closes it; the legend is the ramp with real values at some samples; zero has its own key",
       "evidenceStates": {
         "measured": "class fill",
         "measured_zero": "lowest fill + zero outline",
@@ -445,17 +450,21 @@
       ]
     },
     "snapshot": {
-      "observations": 565,
-      "mappedObservations": 562,
-      "defaultPOS": 345,
-      "defaultBrands": 113,
+      "observations": 1063,
+      "distinctObservations": 1006,
+      "mappedObservations": 1019,
+      "defaultPOS": 843,
+      "defaultBrands": 149,
+      "provinces": 39,
+      "venues": 102,
+      "rounds": [{"checkedOn": "2026-10-21", "refreshRows": 349}, {"checkedOn": "2026-12-19", "refreshRows": 498}],
       "definedNeighborhoods": 10,
       "logoIdentities": 168
     },
     "closurePolicy": "Retain permanently closed records and factual closure status; exclude from the default current view; never delete to improve counts",
     "coordinatePolicy": "Preserve original geographic coordinates; marker displacement is screen-space only; precision is described from geometryRole/geometryStatus and never upgraded",
-    "provinces": "data/provinces.geojson (metadata.version 2026-10-22-r1; OpenGISData-Thailand CC BY 4.0; context frames)",
-    "venueLogos": "data/venue-logos.json (meta.version 2026-10-22-r1; sheet: 50 files, 81 venue labels, 39 centers; this release: 33 assets verified → 57 labels and 29 centers with a logo, meta.pending lists the 17 files still to transfer; sha256 per file; no private URLs)"
+    "provinces": "data/provinces.geojson (39 provinces; OpenGISData-Thailand CC BY 4.0; context frames)",
+    "venueLogos": "data/venue-logos.json (meta.version 2026-10-22-r1; sheet: 50 files, 81 venue labels, 39 centers; this release: 33 assets verified → 57 labels and 29 centers with a logo, meta.pending lists the 17 files still to transfer; sha256 per file; no private URLs) · data/venue-logo-links.json (since 0.8.0: 14 of the pending files from the demo family by sha256; since 0.9.0 `register`: 40 of the 63 later venues by venue id, one SVG)"
   },
   "visualSystem": {
     "release": "LDS 0.9.7",
@@ -715,17 +724,17 @@
     "knownTradeOff": "inside the cleared box a translucent 2D layer that sits below an opaque fill in style order may draw over it; none of the generated paper style layers are ordered that way"
   },
   "provinceContract": {
-    "data": "data/provinces.geojson — 9 provinces present in the dataset; id = production code (BKK …), properties.dopaCode = DOPA two-digit code, name (Thai), nameEn; metadata: source, sourceCommit, sourceSha256, retrievedOn, license CC BY 4.0, attribution",
+    "data": "data/provinces.geojson — the 39 provinces present in the dataset (nine since 0.4, thirty since 0.9.0 from the same upstream commit through CityMETER · Camera Shops); id = production code (BKK …), properties.dopaCode = DOPA two-digit code, name (Thai), nameEn; metadata: source, sourceCommit, sourceSha256, retrievedOn, license CC BY 4.0, attribution",
     "source": "https://github.com/chingchai/OpenGISData-Thailand provinces.geojson (publisher credits DOPA); extracted by scripts/extract-provinces.mjs; coordinates rounded to 5 decimals, no simplification",
     "module": "js/provinces.js#installProvinceLayers(map, geojson, {onSelect}) → {update({rows, selectedCode, visible}), retheme, dispose, model}; buildProvinceModel(rows, geojson)",
     "rows": "filterRows(data.rows, {...filters, province: \"\"}) — every filter except the province filter, so each frame keeps its own count",
-    "metric": "distinct brand labels per province; equal-interval 5 classes of the count family from the province maximum; measured_zero = lowest fill + zero outline; out_of_scope = not drawn",
+    "metric": "distinct brand labels per province (branches when the filters leave one brand); 41 samples of the count family by rank among the provinces; measured_zero = lowest fill + zero outline; out_of_scope = not drawn",
     "zoomWindows": {
       "fill": "< 9 (PROVINCE_FILL_MAX_ZOOM, hard switch)",
       "outline": "< 12 (PROVINCE_OUTLINE_MAX_ZOOM, opacity fades 10.5 → 12)",
       "selected": "< 13",
       "labels": "< 9.5 (PROVINCE_LABEL_MAX_ZOOM)",
-      "legend": "province classes below 9, neighborhood classes from 9"
+      "legend": "province ramp below 9, neighborhood ramp from 9"
     },
     "layers": [
       "province-fill (before the first basemap line layer)",
@@ -764,7 +773,7 @@
     "module": "js/venue-logos.js#configureVenueLogos(catalog) → coverage; getVenueLogo({mallId, venue}); venueLogoMarkup(ref, {size, className, decorative})",
     "registry": "data/venue-logos.json — assets[] {key VL-…, file assets/venue-logos/<name>, mime, bytes, sha256, width, height, background, sourcePage, sourceKind}; centers[] {id (CityMETER Shopping Center id), key, role}; venues[] {label (exact row label), canonical, type, role, key, status}",
     "source": "research sheet “CityMETER Luxury Brands Thailand — Market Refresh 2026-10-21”, tab 10_VENUE_LOGOS, checked 2026-10-22; files verified by sha256 against 00_venue_logo_manifest.json by scripts/build-venue-logos.py; provenance per file in assets/venue-logos-manifest.json (official pages only, no Drive links)",
-    "lookup": "mallId → centers link first (39), else exact normalized venue label (NFKC, trimmed, case-folded, whitespace collapsed); never fuzzy; canonical names are not lookup keys",
+    "lookup": "mallId → centers link first (39 of the registry, then 40 later venues of data/venue-logo-links.json `register`, by venue id), else exact normalized venue label (NFKC, trimmed, case-folded, whitespace collapsed); never fuzzy; canonical names are not lookup keys",
     "roles": {
       "venue_specific": "no caption",
       "parent_complex": "โลโก้โครงการแม่",
