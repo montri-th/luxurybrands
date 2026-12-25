@@ -25,7 +25,8 @@
  *
  * Camera: 3D by default (camera.js presets city/model/eye) with a 2D plan
  * toggle; the basemap is generated (map-style.js) on OpenFreeMap tiles.
- * Panel modes: overview | neighborhood | venue | store (with a back stack).
+ * Panel modes: overview | area (an open เขต/อำเภอ or แขวง/ตำบล; js/area-level.js, js/area-panel.js) | neighborhood | venue | store (with a
+ * back stack).
  * URL state (own names, inside): filters (neighborhood among them), areas, view, store, place, view3d, cam —
  * written in the shared grammar d · at · e · f.* · focus · view · v3d · cam by citymeter-shell (js/shell/url.js):
  * the ย่าน (this dataset's own core, not a production Locale) stays `f.neighborhood`, a filter that opens a level;
@@ -41,23 +42,31 @@ import {installStorePins} from './pins.js';
 import {installVenueBuildings, HOST_LAYERS} from './buildings.js';
 import {installVenueXray} from './venue-xray.js';
 import {installVenueCampus, installPlaceBuildings, buildingWords, interiorPoint, pointInRing} from './shell/venue-campus.js';
-import {assignNeighborhood} from './neighborhoods.js';
+import {assignNeighborhood, summarizeNeighborhoods} from './neighborhoods.js';
 import {configureBrandLogos, brandLogoMarkup} from './brand-logos.js';
 import {configureVenueLogos, withFamilyVenueLogos} from './venue-logos.js';
-import {installNeighborhoodLayers, installNeighborhoodLabels, installAreaLabels, buildAreaModel, featureBounds, BESIDE} from './map-layers.js';
+import {installNeighborhoodLayers, installNeighborhoodLabels, installAreaLabels, buildAreaModel, featureBounds, firstLineLayerId, BESIDE} from './map-layers.js';
 import {installProvinceLayers, buildProvinceModel, provinceRanking, provinceBounds, PROVINCE_FILL_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM, PROVINCE_LABELS_FEW} from './provinces.js';
 import {buildBrandReach, buildOverviewInsights, buildNeighborhoodProfile, buildSegmentMix, buildStoreDetail, buildVenueProfile, describeStatus, rankVenues} from './profile-model.js';
-import {renderOverview, renderNeighborhood, renderVenue, renderStore, renderFilterChips, statusPill, sourceLink, pointSource, esc, num} from './panel.js';
+import {renderOverview, renderNeighborhood, renderVenue, renderStore, renderFilterChips, statusPill, sourceLink, pointSource, thaiDate, esc, num} from './panel.js';
 import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE} from './map-style.js';
 import {installMassing, outerRings} from './massing.js';
 import {presetFor, applyPreset, fitPitched, framePoint} from './camera.js';
 import {buildBreadcrumb, renderBreadcrumb, breadcrumbText} from './breadcrumb.js';
 import {createCodec, createNavigator} from './shell/url.js';
+import {placeOutlets, buildLevel, buildAreaProfile, outletsIn, isIn} from './area-level.js';
+import {renderArea, levelFindingHtml, levelListHtml, levelCardHtml, areaCardHtml, levelLoadingHtml, levelKey, levelBoundary} from './area-panel.js';
+import {PROVINCE_BY_DISTRICT} from './area-rules.js';
+import {createSubareaStore, installSubareaLayers, registerSubareaNames, openedBy, provinceOfCode, districtOfCode, areaName, areaBounds, areaPoints, SUBAREA_FILL_MAX_ZOOM} from './shell/subareas.js';
 import {guardRetainedTiles, mapBudget, budgetPixelRatio, reloadOnContextLoss} from './shell/maplibre-guard.js';
 import {pageTitle} from './shell/title.js';
 import {LANG} from './shell/i18n.js';
+import {createMarket} from './shell/market.js';
+import {pageFreshness} from './shell/fresh-line.js';
 import {LOOK} from './look.js';
 import {rampLegendHTML} from './scales.js';
+
+const freshness = pageFreshness();        // which source waits for its next round (data/freshness.json)
 
 const $ = id => document.getElementById(id);
 const FIELDS = ['search', 'cohort', 'segment', 'province', 'channel', 'venue', 'neighborhood'];
@@ -76,6 +85,8 @@ const state = {
   view3d: true, twoPoint: true, showNeighborhoods: true,
   pins: null, buildings: null, massing: null, xray: null, areaLayers: null, labels: null, areaModel: null,
   provinceLayers: null, provinceLabels: null, provinceModel: null,
+  // Districts and subdistricts: the open codes, the outlines, where each outlet of a read province is, the level on view.
+  area: {district: '', sub: ''}, subareas: null, places: new Map(), level: null, asked: '', subLayers: null, started: false,
   // The building of an open shop that stands alone, and the pins on its roof.
   placeBuildings: null, roofs: new Map(), mapFailed: false,
 };
@@ -98,8 +109,128 @@ const oneBrand = () => measureOf(state.scopeRows) === MEASURES.branches;
 const focusMode = () => (state.focusAreaIds.length ? 'explicit' : state.focusIds.length ? 'auto' : 'none');
 // The two-point venue view needs the full screen: while the mobile sheet covers the map it waits (model preset), and the sheet's close re-frames.
 const sheetOpen = () => mobilePortrait() && $('panel').classList.contains('is-open');
-const cameraPreset = () => presetFor({view3d: state.view3d, mode: state.panel.mode === 'overview' ? 'overview' : 'detail', twoPoint: state.twoPoint && placeLevel() && !sheetOpen()});
+const cameraPreset = () => presetFor({view3d: state.view3d, mode: ['overview', 'area'].includes(state.panel.mode) ? 'overview' : 'detail', twoPoint: state.twoPoint && placeLevel() && !sheetOpen()});
 const animate = () => !reduced();
+
+/* ---------- จังหวัด → เขต/อำเภอ → แขวง/ตำบล (js/area-level.js, js/area-panel.js, js/shell/subareas.js) ---------- */
+const noArea = () => ({district: '', sub: ''});
+const areaCode = () => state.area.sub || state.area.district;
+/** The open district or subdistrict, once the outlines of its province are read. */
+const openArea = () => (areaCode() && state.subareas?.find(areaCode())) || null;
+/** The panel of the open area: the neighbourhood, the district or subdistrict, else the overview (a province, the country). */
+const basePanel = () => { const feature = selectedNeighborhood(); return feature ? {mode: 'neighborhood', id: areaKey(feature), venue: ''} : openArea() ? {mode: 'area', id: areaCode(), venue: ''} : overviewPanel(); };
+/** How the chosen province is read: '' (another view is open) · 'loading' · 'ready' (by district) · 'failed' (as without the outlines). */
+const levelState = () => { const code = selectedProvinceCode(); return code && !selectedNeighborhood() && !state.focusAreaIds.length && state.subareas ? state.subareas.stateOf(code) || 'loading' : ''; };
+/** Do the areas of a level carry the map and the finding? The subdistricts of an open district always; the districts of a chosen province where the page says so (js/area-rules.js). */
+const byLevel = () => Boolean(['loading', 'ready'].includes(levelState()) && (areaCode() || PROVINCE_BY_DISTRICT));
+const levelOnMap = () => (byLevel() ? state.level : null);
+/** Ask for the outlines of the province on view: once each time it is opened, so a file that failed is asked for again on the next visit. */
+function readOutlines() {
+  const code = levelState() ? selectedProvinceCode() : '';
+  if (code === state.asked) return;
+  state.asked = code;
+  if (code) state.subareas.ensure(code);
+}
+/** The codes of the address, or of the last press, as the outlines know them: an unknown subdistrict opens its district, an unknown district its province. */
+function settleArea() {
+  const code = areaCode(), province = provinceOfCode(code);
+  if (!code || state.subareas.stateOf(province) !== 'ready') return;
+  const {district, sub} = openedBy({province, kind: code.length === 6 ? 'S' : 'D', code}, state.subareas);
+  if (district !== state.area.district || sub !== state.area.sub) state.fell = true;      // the address is rewritten without a step of its own
+  state.area = {district, sub};
+}
+function onOutlines(code, province) {
+  if (LANG === 'en') registerSubareaNames(province);
+  if (provinceOfCode(areaCode()) === code) settleArea();
+  if (state.started && code === selectedProvinceCode()) update({fit: Boolean(openArea()) && ['overview', 'area'].includes(state.panel.mode)});
+}
+function onOutlinesFailed(code, error) {
+  partial('subareas');
+  console.warn('District outlines unavailable', error);
+  if (provinceOfCode(areaCode()) === code) { state.area = noArea(); state.fell = true; }
+  if (state.started && code === selectedProvinceCode()) update({fit: state.panel.mode === 'overview'});
+}
+/** Where every outlet of a read province is (js/area-level.js placeOutlets), worked out once. */
+const placesOf = code => { if (!state.places.has(code)) state.places.set(code, placeOutlets(state.data.rows, state.subareas, code)); return state.places.get(code); };
+/** The areas on view: the districts of the chosen province, or the subdistricts of `district`; null where another view is open. */
+function levelOf(district = state.area.district) {
+  const province = selectedProvinceCode();
+  return levelState() === 'ready' ? buildLevel(state.scopeRows, {store: state.subareas, places: placesOf(province), province, district}) : null;
+}
+/** What the panel, the card and the title say of the open area. */
+function areaProfile() {
+  const area = openArea();
+  return area && state.level ? buildAreaProfile({area, rows: state.scopeRows, places: placesOf(area.province), level: state.level, overProvince: levelOf('')}) : null;
+}
+/** Open a district ('1039') or a subdistrict ('103902'). */
+function selectArea(code, {fromMap = false} = {}) {
+  const area = state.subareas?.find(code);
+  if (!area) return;
+  $('neighborhood').value = '';
+  state.focusAreaIds = [];
+  state.area = {district: area.district, sub: area.level === 'S' ? area.code : ''};
+  state.panel = basePanel();
+  state.history = [];
+  update({fit: true});
+  if (!fromMap) openMobilePanel();
+  announce(areaName(area, LANG));
+}
+/** The open district and subdistrict as the crumbs take them. */
+const openPath = () => { const open = openArea(); return {district: open ? state.subareas.find(open.district) : null, sub: open?.level === 'S' ? open : null}; };
+/** What the overview of a chosen province says of its districts: the finding, where they carry the map, and their list. */
+function levelCtx() {
+  const level = state.level, code = selectedProvinceCode();
+  return {finding: !byLevel() ? null : level ? actions => levelFindingHtml(level, {lang: LANG, actions}) : () => levelLoadingHtml(code, LANG), areaList: level ? levelListHtml(level, {lang: LANG}) : '', boundary: level ? levelBoundary(level, LANG) : ''};
+}
+/** The view of the open district or subdistrict (js/area-panel.js). */
+function areaView(profile) {
+  const hoods = summarizeNeighborhoods(profile.members.filter(hasPoint), state.neighborhoods).map(a => ({id: a.id, name: a.name, n: a.pos})).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'th'));
+  return renderArea({profile, lang: LANG, hoods: hoods, venues: rankVenues(profile.members, state.data.centers).filter(v => v.name).sort((a, b) => b.pos - a.pos || a.name.localeCompare(b.name, 'th')), foot: `Luxury Brands Thailand · ตรวจ ${esc((state.data.meta?.rounds || []).length > 1 ? state.data.meta.rounds.map(r => thaiDate(r.checkedOn)).join(' และ ') : thaiDate(state.data.meta?.asOf || ''))}`});
+}
+/** The card on a phone's map: where the reader is, then the finding of the level or of the open area. */
+function renderLevelCard(card) {
+  const el = $('map-aha');
+  el.hidden = $('panel').classList.contains('is-open');
+  el.innerHTML = `<div><p class="map-aha-crumb">${esc(breadcrumbText(buildBreadcrumb({area: null, provinceName: $('province').value, ...openPath()})))}</p>${card}</div>`;
+}
+/** The key of the map while a level is on it; false in every other view. */
+function renderLevelKey() {
+  const level = levelOnMap(), panel = document.querySelector('.map-panel');
+  panel.classList.toggle('is-by-subarea', Boolean(level) && (state.map?.getZoom?.() ?? 12) < SUBAREA_FILL_MAX_ZOOM);
+  if (!level) return false;
+  const key = levelKey(level, LANG), zero = level.zeroCount > 0 && !level.lost;
+  $('legend-title').textContent = key.name;
+  $('legend-steps').innerHTML = level.total > level.lost ? rampLegendHTML(level.scale, {zero, zeroTitle: LANG === 'en' ? 'No outlet here under this filter' : `${key.unit}ที่ไม่พบสาขาในตัวกรองนี้`}) + key.unknown : `<span class="hint">${LANG === 'en' ? 'No outlets under this filter' : `ไม่มี${key.unit}ที่มีสาขาในตัวกรองนี้`}</span>`;
+  $('legend-areas').title = key.title;
+  panel.classList.toggle('is-3d', state.view3d);
+  panel.classList.remove('is-province-zoom');
+  return true;
+}
+/** At most 360 points of an outline, its extremes among them: enough for a fit, and quick to project. */
+function thin(points, most = 360) {
+  if (points.length <= most) return points;
+  const step = points.length / most, out = Array.from({length: most}, (_, i) => points[Math.floor(i * step)]);
+  for (const k of [0, 1]) out.push(points.reduce((a, p) => (p[k] < a[k] ? p : a)), points.reduce((a, p) => (p[k] > a[k] ? p : a)));
+  return out;
+}
+/** Frame the province, district or subdistrict on view by its own outline, clear of the map's key. A wide one is read as a plan. */
+function fitLevel({instant = false} = {}) {
+  const open = openArea(), feature = open ? null : (state.provinces?.features || []).find(f => (f.id || f.properties?.code) === selectedProvinceCode());
+  const box = open ? areaBounds(open) : feature ? featureBounds(feature, maplibregl.LngLatBounds).toArray() : null;
+  if (!box) return false;
+  // Under the open sheet of a phone only a strip of the map shows: a plan there, the level's own camera when the sheet closes.
+  const b = new maplibregl.LngLatBounds(box[0], box[1]), wide = box[1][1] - box[0][1] > 0.3 || box[1][0] - box[0][0] > 0.3, preset = wide || sheetOpen() ? 'plan' : cameraPreset(), pitched = preset !== 'plan' && !mobilePortrait();
+  const own = pitched ? pitchedPadding() : cameraPadding(), map = $('map').getBoundingClientRect(), key = $('map-legend').getClientRects().length ? $('map-legend').getBoundingClientRect() : null;
+  const padding = pitched && key ? {...own, bottom: Math.min(Math.round(map.height * 0.5), Math.max(own.bottom, Math.round(map.bottom - key.top + 12)))} : own;
+  fitPitched(state.map, b, {preset, padding, maxZoom: 16, minZoom: 5, animate: animate() && !instant, points: thin(open ? areaPoints(open) : vertices([feature])), shift: mobilePortrait() && !wide ? -0.08 : null});
+  return true;
+}
+/** Every focus id of a view whose neighbourhoods are all quiet. */
+const NO_FOCUS = '-';
+/** An open subdistrict up to this size has its buildings in the focus tone, as a neighbourhood in focus. */
+const FOCUS_AREA_SQM = 1.5e7;
+/** The longest a link to a district waits for its outlines before the page opens on its province. */
+const AREA_WAIT_MS = 8000;
 
 /* ---------- address (citymeter-shell, js/shell/url.js) ---------- */
 // The page keeps its own parameter names inside (saveURL / restoreFromURL); the shell writes them in the shared
@@ -112,7 +243,7 @@ const animate = () => !reduced();
 // the dataset registry declares them: `store` (POS-) and `venue` (the CityMETER Shopping Center id,
 // data/luxury.json centers[].id). A venue without a matched center has no address yet.
 const nav = createNavigator(createCodec({
-  dataset: 'luxuryBrands', levels: ['P'], place: {province: 'province'},
+  dataset: 'luxuryBrands', levels: ['P', 'D', 'S'], place: {province: 'province', D: 'district', S: 'sub'}, provinceOf: provinceOfCode,
   items: {store: 'store', place: 'venue'}, filters: FIELDS, levelFilters: ['neighborhood'],
   rename: {areas: 'focus', view: 'view', view3d: 'v3d', cam: 'cam'},
 }), {onPop: restoreFromHistory});
@@ -123,6 +254,8 @@ function saveURL() {
     if (!v || v === ({cohort: 'refresh'}[k] || '')) continue;
     p.set(k, k === 'province' ? (provinceByName(v)?.code || v) : v);
   }
+  // The code of the open area names its province too.
+  if (areaCode()) { p.delete('province'); p.set(state.area.sub ? 'sub' : 'district', areaCode()); }
   if (state.focusAreaIds.length) p.set('areas', state.focusAreaIds.join(','));
   else if (!state.autoFocus) p.set('areas', 'all');
   if (state.view !== 'centers') p.set('view', state.view);
@@ -130,7 +263,8 @@ function saveURL() {
   if (state.panel.mode === 'venue' && state.panel.id) p.set('place', state.panel.id);
   if (!state.view3d) p.set('view3d', '0');
   if (!state.twoPoint) p.set('cam', 'model');
-  nav.commit(p);
+  nav.commit(p, {replace: Boolean(state.fell)});
+  state.fell = false;
 }
 
 /* ---------- theme ---------- */
@@ -145,6 +279,7 @@ function applyTheme() {
     state.buildings?.dispose(); state.buildings = null;
     state.massing?.dispose(); state.massing = null;
     state.placeBuildings?.dispose(); state.placeBuildings = null;
+    state.subLayers?.dispose(); state.subLayers = null;
     state.areaLayers = null; state.provinceLayers = null;
     state.mapTheme = next;
     state.map.setStyle(buildMapStyle(next), {diff: false});
@@ -156,9 +291,15 @@ function applyTheme() {
 function update({fit = false} = {}) {
   const f = values(), feature = selectedNeighborhood();
   state.scopeRows = filterRows(state.data.rows, {...f, neighborhoodIds: null});
-  state.baseRows = feature ? state.scopeRows.filter(r => assignNeighborhood(r, state.neighborhoods) === feature) : state.scopeRows;
+  if (feature) state.area = noArea();
+  readOutlines();
+  settleArea();
+  state.level = levelOf();
+  const open = openArea();
+  state.baseRows = feature ? state.scopeRows.filter(r => assignNeighborhood(r, state.neighborhoods) === feature) : open ? outletsIn(state.scopeRows, placesOf(open.province), open.code) : state.scopeRows;
   const top = summarizeAreaInsight(state.baseRows, state.neighborhoods);
   state.focusIds = state.focusAreaIds.length ? state.focusAreaIds : (state.autoFocus && !feature && !oneBrand() ? top.areaIds : []);
+  if (byLevel()) state.focusIds = [];      // nothing is in focus by itself where districts or subdistricts carry the map
   state.rows = state.focusIds.length ? filterAreaRows(state.baseRows, state.neighborhoods, new Set(state.focusIds)) : state.baseRows;
   state.page = 0;
   state.areaModel = buildAreaModel(state.scopeRows, state.neighborhoods);
@@ -167,11 +308,9 @@ function update({fit = false} = {}) {
   const s = summarize(state.rows, state.data.centers);
 
   // Keep the panel honest: drop a store/venue that left the filtered scope.
-  const fallback = () => (feature ? {mode: 'neighborhood', id: areaKey(feature), venue: ''} : overviewPanel());
-  if (state.panel.mode === 'store' && !state.scopeRows.some(r => r.id === state.panel.id)) { state.panel = fallback(); state.history = []; }
-  if (state.panel.mode === 'venue' && !state.scopeRows.some(r => (state.panel.id && r.mallId === state.panel.id) || (!state.panel.id && r.venue === state.panel.venue))) { state.panel = fallback(); state.history = []; }
-  if (state.panel.mode === 'neighborhood' && !feature) state.panel = overviewPanel();
-  if (feature && state.panel.mode === 'overview') state.panel = {mode: 'neighborhood', id: areaKey(feature), venue: ''};
+  if (state.panel.mode === 'store' && !state.scopeRows.some(r => r.id === state.panel.id)) { state.panel = basePanel(); state.history = []; }
+  if (state.panel.mode === 'venue' && !state.scopeRows.some(r => (state.panel.id && r.mallId === state.panel.id) || (!state.panel.id && r.venue === state.panel.venue))) { state.panel = basePanel(); state.history = []; }
+  if (['overview', 'area', 'neighborhood'].includes(state.panel.mode)) state.panel = basePanel();
   if (state.panel.mode !== 'store') { state.selectedId = ''; state.pins?.select(''); state.popup?.remove(); state.popup = null; }
   else state.selectedId = state.panel.id;
 
@@ -265,8 +404,8 @@ const aloneOpen = () => state.panel.mode === 'store' && standsAlone(rowById(stat
 
 function renderCrumbs() {
   const venue = currentVenue();
-  const area = selectedNeighborhood() || (venue?.point ? assignNeighborhood(venue.point, state.neighborhoods) : null);
-  const crumbs = buildBreadcrumb({area, provinceName: $('province').value, venue});
+  const open = openArea(), area = open ? null : selectedNeighborhood() || (venue?.point ? assignNeighborhood(venue.point, state.neighborhoods) : null);
+  const crumbs = buildBreadcrumb({area, provinceName: $('province').value, venue, ...openPath()});
   $('crumbs').innerHTML = renderBreadcrumb(crumbs);
   // Tab title: what the view shows, then the product, ≤ 60 characters (LDS FAVICON-01, js/shell/title.js).
   const r = state.panel.mode === 'store' ? rowById(state.panel.id) : null;
@@ -276,26 +415,44 @@ function renderCrumbs() {
 }
 
 /* ---------- panel ---------- */
+// Reading the market (shared shell, js/shell/market.js): the area on screen, or the whole country without one, or the shop that is open.
+const market = createMarket({fetchJSON, dataset: 'luxurybrands'});
+/** The brands are counted over the page’s default view of the province, whatever the filters say: so is the section’s own count. */
+function marketView() {
+  if (state.panel.mode === 'area' && openArea()) return {code: `${provinceOfCode(areaCode())}/${state.area.sub ? 'S' : 'D'}/${areaCode()}`};
+  const {mode, id} = state.panel, r = mode === 'store' && rowById(id), province = $('province').value;
+  if (r) return hasPoint(r) ? {lon: r.longitude, lat: r.latitude, province: provinceByName(r.province)?.code || '', venueId: state.data.centers.find(c => c.id === r.mallId)?.externalId || r.mallId || ''} : {code: provinceByName(r.province)?.code || ''};
+  const centre = mode === 'venue' && currentVenue(), hood = mode === 'neighborhood' && areaById(id)?.properties, p = centre?.point;
+  if (p) return {lon: p.longitude, lat: p.latitude, province: provinceByName(centre.province)?.code || p.provinceCode || '', venueId: p.externalId || centre.id, self: false};
+  if (Array.isArray(hood?.center)) return {lon: hood.center[0], lat: hood.center[1], province: hood.provinceCode || '', hoodId: hood.id, self: false};
+  if (mode !== 'overview') return null;
+  const brands = new Map();
+  for (const x of filterRows(state.data.rows, {province})) brands.set(x.brand, (brands.get(x.brand) || 0) + 1);
+  return {code: selectedProvinceCode() || 'TH', own: {brands: [...brands]}};
+}
+
 function renderPanel(summary = summarize(state.rows, state.data.centers)) {
   const view = $('panel-view');
   const mode = state.panel.mode;
   renderCrumbs();
   syncEyeToggle();
   let html = '';
-  if (mode === 'neighborhood') html = renderNeighborhood(buildNeighborhoodProfile(state.scopeRows, areaById(state.panel.id), state.neighborhoods, state.data.centers, SEGMENT_LIST));
+  const profile = mode === 'area' ? areaProfile() : null;
+  if (profile) html = areaView(profile);
+  else if (mode === 'neighborhood') html = renderNeighborhood(buildNeighborhoodProfile(state.scopeRows, areaById(state.panel.id), state.neighborhoods, state.data.centers, SEGMENT_LIST));
   else if (mode === 'venue') html = renderVenue(buildVenueProfile(state.scopeRows, {mallId: state.panel.id, venue: state.panel.venue, centers: state.data.centers, geojson: state.neighborhoods}));
   else if (mode === 'store') html = renderStore(buildStoreDetail(rowById(state.panel.id), {rows: state.scopeRows, records: state.data.rows, geojson: state.neighborhoods, centers: state.data.centers}), {building: buildingLine(rowById(state.panel.id))});
   if (!html) {
     const insight = summarizeAreaInsight(focusMode() === 'explicit' ? state.rows : state.baseRows, state.neighborhoods);
     const overview = buildOverviewInsights(state.baseRows, state.neighborhoods, SEGMENT_LIST);
     const reach = buildBrandReach(state.baseRows, state.neighborhoods, state.data.centers);
-    html = renderOverview({insight, overview, summary, focusMode: focusMode(), areaModel: state.areaModel, asOf: state.data.meta?.asOf || '', rounds: state.data.meta?.rounds || [], venues: overview.areaCount ? [] : rankVenues(state.rows, state.data.centers), view3d: state.view3d,
+    html = renderOverview({insight, ...levelCtx(), overview, summary, focusMode: focusMode(), areaModel: state.areaModel, asOf: state.data.meta?.asOf || '', rounds: state.data.meta?.rounds || [], venues: overview.areaCount ? [] : rankVenues(state.rows, state.data.centers), view3d: state.view3d,
       provinces: listedProvinces(), provinceMeasure: state.provinceModel?.measure, shares: groupShares(state.baseRows, state.neighborhoods, insight.areaIds), segmentMix: buildSegmentMix(state.baseRows), reach});
-    renderMapAha(insight, reach);
-  } else {
-    $('map-aha').hidden = true;
-  }
+    if (byLevel() && state.level && !reach) renderLevelCard(levelCardHtml(state.level, LANG)); else renderMapAha(insight, reach);
+  } else if (profile) renderLevelCard(areaCardHtml(profile, LANG));
+  else $('map-aha').hidden = true;
   view.innerHTML = html;
+  market.mount(view, marketView());
   view.dataset.mode = mode;
   const key = `${mode}:${state.panel.id}:${state.panel.venue}:${$('province').value}`;
   if (key !== renderPanel.lastKey) $('panel').scrollTop = 0;
@@ -323,6 +480,13 @@ function goBack() {
   // Every addressed level is a browser history entry (citymeter-shell): go up the way the browser's button does. A
   // venue without a host id has no address of its own, so its step back stays in the panel's own history.
   if (!(state.panel.mode === 'venue' && !state.panel.id) && nav.canGoBack()) { nav.back(); return; }
+  // An area opened from a link: up to its district, then to its province.
+  if (state.panel.mode === 'area') {
+    state.area = state.area.sub ? {district: state.area.district, sub: ''} : noArea();
+    state.history = [];
+    update({fit: true});
+    return;
+  }
   const previous = state.history.pop();
   const leavingArea = state.panel.mode === 'neighborhood';
   if (!previous || previous.mode === 'overview') {
@@ -343,6 +507,7 @@ function selectNeighborhood(id, {fromMap = false} = {}) {
   if (state.panel.mode !== 'neighborhood' || state.panel.id !== id) pushHistory();
   $('neighborhood').value = id;
   state.focusAreaIds = [];
+  state.area = noArea();
   state.panel = {mode: 'neighborhood', id, venue: ''};
   update();
   if (!fromMap) openMobilePanel();
@@ -352,6 +517,9 @@ function selectNeighborhood(id, {fromMap = false} = {}) {
 function selectStore(id, {fly = true, showPopup = false, fromPin = false} = {}) {
   const r = rowById(id);
   if (!r) return;
+  // An outlet outside the open area closes the area, so the path above the outlet stays true.
+  const over = openArea();
+  if (over && !isIn(r, placesOf(over.province), over.code)) { state.area = noArea(); state.panel = basePanel(); update(); }
   if (state.panel.mode !== 'store') pushHistory();
   state.panel = {mode: 'store', id, venue: ''};
   state.selectedId = id;
@@ -425,7 +593,12 @@ function frameSolid(targets, {preset, maxZoom, points = [], side = 0, animate: a
 }
 
 /** Focus the top three areas of the current scope (auto mode; URL stays clean). */
-function exploreTop() { state.autoFocus = true; state.focusAreaIds = []; update({fit: true}); closeMobilePanel(); }
+function exploreTop() {
+  // Where districts or subdistricts carry the map nothing is in focus by itself: the press names the areas (?focus=a,b,c).
+  state.focusAreaIds = byLevel() ? summarizeAreaInsight(state.baseRows, state.neighborhoods).areaIds : [];
+  state.area = noArea();
+  state.autoFocus = true; update({fit: true}); closeMobilePanel(); 
+}
 /** Show every area with detail (no quiet context) — ?areas=all. */
 function clearFocus() { state.autoFocus = false; state.focusAreaIds = []; update({fit: true}); }
 
@@ -436,15 +609,18 @@ function selectProvince(code) {
   $('province').value = name;
   $('neighborhood').value = '';
   state.focusAreaIds = [];
+  state.area = noArea();
   state.panel = overviewPanel();
   state.history = [];
   update({fit: true});
   announce(`จังหวัด${provinceByName(name)?.th || name}`);
 }
 
-function resetToOverview({fit = true} = {}) {
+/** Close what is open in the panel; `keepArea`: the open district or subdistrict stays (a filter pressed inside it). */
+function resetToOverview({fit = true, keepArea = false} = {}) {
   state.focusAreaIds = [];
-  state.panel = overviewPanel();
+  if (!keepArea) state.area = noArea();
+  state.panel = basePanel();
   state.history = [];
   update({fit});
 }
@@ -453,6 +629,7 @@ function clearFilter(key) {
   if (key === 'all') { $('filters').reset(); $('cohort').value = 'refresh'; resetToOverview(); return; }
   if (key === 'neighborhood') { $('neighborhood').value = ''; resetToOverview(); return; }
   $(key).value = key === 'cohort' ? 'refresh' : '';
+  if (key === 'province') state.area = noArea();
   update({fit: key !== 'search'});
 }
 
@@ -462,9 +639,10 @@ function onPanelAction(event) {
   const {action, id, value} = target.dataset;
   switch (action) {
     case 'select-area': selectNeighborhood(id); break;
+    case 'select-district': case 'select-subarea': case 'crumb-area': case 'crumb-sub': selectArea(id); break;
     case 'select-store': selectStore(id); break;
     case 'select-venue': selectVenue(id, value); break;
-    case 'search-brand': $('search').value = value; $('neighborhood').value = ''; resetToOverview(); $('search').focus({preventScroll: true}); break;
+    case 'search-brand': $('search').value = value; $('neighborhood').value = ''; resetToOverview({keepArea: true}); $('search').focus({preventScroll: true}); break;
     case 'back': goBack(); break;
     case 'explore-top': exploreTop(); break;
     case 'clear-focus': clearFocus(); break;
@@ -487,6 +665,7 @@ function onPanelAction(event) {
 /** Country/region zooms read the province frames; from PROVINCE_FILL_MAX_ZOOM the neighborhoods carry the scale. */
 const provinceZoom = () => Boolean(state.provinceModel) && (state.map?.getZoom?.() ?? 12) < PROVINCE_FILL_MAX_ZOOM;
 function renderLegend() {
+  if (renderLevelKey()) return;
   const atProvince = provinceZoom();
   const model = atProvince ? state.provinceModel : state.areaModel;
   const steps = $('legend-steps');
@@ -530,6 +709,7 @@ function syncBottomPanel() {
   document.documentElement.style.setProperty('--bottom-panel-height', `${$('insights').getBoundingClientRect().height}px`);
   state.pins?.layout();
   state.labels?.layout();
+  state.subLayers?.layout();
 }
 
 /* ---------- table ---------- */
@@ -590,6 +770,7 @@ function fitArea(feature, {instant = false} = {}) {
 
 function fitMap({instant = false} = {}) {
   if (!state.loaded) return;
+  if (byLevel() && fitLevel({instant})) return;
   const rs = state.rows.filter(hasPoint);
   const area = selectedNeighborhood();
   const b = area ? featureBounds(area, maplibregl.LngLatBounds) : new maplibregl.LngLatBounds();
@@ -626,24 +807,29 @@ function updateSpatialLayers() {
   if (!state.loaded) return;
   const feature = selectedNeighborhood();
   const code = selectedProvinceCode();
-  const pm = state.provinceLayers?.update({rows: provinceScopeRows(), selectedCode: code, visible: true}) || null;
+  const level = levelOnMap(), open = openArea();
+  const pm = state.provinceLayers?.update({rows: provinceScopeRows(), selectedCode: code, visible: true, open: Boolean(level)}) || null;
   state.provinceModel = pm;
-  state.provinceLabels?.update(pm ? pm.provinces : [], {selectedId: code, visible: true, measure: pm?.measure, LngLatBounds: maplibregl.LngLatBounds});
+  state.provinceLabels?.update(pm ? pm.provinces.filter(p => !level || p.code !== code) : [], {selectedId: code, visible: true, measure: pm?.measure, LngLatBounds: maplibregl.LngLatBounds});
   if (pm) renderLegend();
+  // The districts of the province or the subdistricts of the open district; inside a subdistrict only its own colour stays.
+  const inside = open?.level === 'S' ? open.code : '';
+  state.subLayers?.update(level ? {areas: level.areas, countOf: level.n, colorOf: level.colorOf, unplaced: level.lost, selected: inside, fill: inside ? c => c === inside : true, unit: LANG === 'en' ? 'outlets' : 'สาขา', frame: level.level === 'S'} : {areas: []});
   state.buildings?.update({rows: litRows(), enabled: true, theme: theme()});
   state.campus?.update({venues: campusVenues()});
   state.placeBuildings?.update({places: lonePlaces()});
   const selectedId = areaKey(feature);
-  const model = state.areaLayers?.update({rows: state.scopeRows, selectedId, visible: state.showNeighborhoods, focusIds: state.focusIds});
-  state.labels?.update(model ? model.areas : [], {selectedId, visible: state.showNeighborhoods, measure: model?.measure, LngLatBounds: maplibregl.LngLatBounds});
+  // Where a level carries the colours a neighbourhood is an outline without a label.
+  const model = state.areaLayers?.update({rows: state.scopeRows, selectedId, visible: state.showNeighborhoods, focusIds: level ? [NO_FOCUS] : state.focusIds});
+  state.labels?.update(model ? model.areas : [], {selectedId, visible: state.showNeighborhoods && !level, measure: model?.measure, LngLatBounds: maplibregl.LngLatBounds});
   const focusFeatures = feature ? [feature] : state.focusIds.map(areaById).filter(Boolean);
   const hostFeatures = drawnBuildings();
   // City-tier fade anchors: the open shop, else the focused areas (or every area when nothing is focused) — far from them the city fades out.
   const anchorFeatures = focusFeatures.length ? focusFeatures : state.neighborhoods.features, shop = state.panel.mode === 'store' ? rowById(state.panel.id) : null;
   state.massing?.update({
-    regions: [...focusFeatures.flatMap(outerRings), ...roundOpen(hostFeatures)],
+    regions: [...(open?.level === 'S' && open.areaSqm <= FOCUS_AREA_SQM ? open.units.flatMap(u => u.shapes.map(p => lonLatRing(p[0]))) : focusFeatures.flatMap(outerRings)), ...roundOpen(hostFeatures)],
     hosts: hostFeatures.flatMap(f => (f._ring ? [f._ring] : outerRings(f))),
-    anchors: shop && hasPoint(shop) ? [[shop.longitude, shop.latitude]] : anchorFeatures.map(f => featureBounds(f, maplibregl.LngLatBounds).getCenter().toArray()),
+    anchors: shop && hasPoint(shop) ? [[shop.longitude, shop.latitude]] : open ? open.units.map(u => u.label) : level ? level.areas.map(a => a.label) : anchorFeatures.map(f => featureBounds(f, maplibregl.LngLatBounds).getCenter().toArray()),
     enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat,
   })?.catch(e => console.warn('Massing', e));
   // Venue-level two-point view: surroundings very quiet, buildings hiding the venue see-through.
@@ -736,6 +922,14 @@ function venueTargets(hostFeatures) {
   return venueHostFeatures(hostFeatures).flatMap(f => outerRings(f).map(ring => ({ring, height: Number(f.properties?.display_height_m) || 3})));
 }
 
+/** Is there a building drawn as data under a point of the screen? It is pressed before the area it stands in. */
+function buildingAt(point) {
+  const layers = Object.values(HOST_LAYERS).filter(id => state.map.getLayer(id));
+  return Boolean(state.xray?.hitTest?.([point.x, point.y])) || (layers.length > 0 && state.map.queryRenderedFeatures([point.x, point.y], {layers}).length > 0);
+}
+/** A ring of the outlines' own coordinates as [lng, lat]. */
+const lonLatRing = ring => { const out = []; for (let i = 0; i < ring.length; i += 2) out.push([ring[i] / 1e5, ring[i + 1] / 1e5]); return out; };
+
 function installSpatialLayers() {
   const map = state.map;
   state.loaded = true;
@@ -743,6 +937,9 @@ function installSpatialLayers() {
   guardRetainedTiles(map, maplibregl.getVersion?.());
   const palette = basemapPalette(theme());
   state.provinceLayers = state.provinces?.features?.length ? installProvinceLayers(map, state.provinces, {onSelect: code => selectProvince(code)}) : null;
+  // Over the province frames, under the neighbourhood outlines, the roads and the names (js/shell/subareas.js).
+  state.subLayers = installSubareaLayers(map, {beforeId: firstLineLayerId(map), container: $('map'), lang: LANG, avoid: () => state.provinceLabels?.boxes?.() || [],
+    accept: event => !buildingAt(event.point), onPick: code => { if (code !== state.area.sub) selectArea(code, {fromMap: true}); }});
   state.areaLayers = installNeighborhoodLayers(map, state.neighborhoods, {onSelect: id => selectNeighborhood(id, {fromMap: true})});
   // Draw order is depth order in MapLibre's 3D pass: the host (data) layer is installed first and the
   // massing tiers are inserted BEFORE it, so a translucent context building can never cut the venue away.
@@ -934,8 +1131,8 @@ function initMap() {
     fetch(TILEJSON_URL).then(r => r.json()).then(j => { state.tileTemplate = j.tiles?.[0] || ''; if (state.loaded) updateSpatialLayers(); }).catch(e => { partial('basemap'); console.warn('TileJSON', e); });
   } catch (e) {
     state.loaded = false; state.initialCameraDone = false; state.firstFrame = null;
-    for (const cleanup of [() => state.pins?.dispose(), () => state.labels?.dispose(), () => state.provinceLabels?.dispose(), () => state.campus?.dispose(), () => state.placeBuildings?.dispose(), () => state.xray?.dispose(), () => state.buildings?.dispose(), () => state.massing?.dispose(), () => state.map?.remove()]) { try { cleanup(); } catch (err) { console.warn('Map cleanup', err); } }
-    state.map = null; state.pins = null; state.labels = null; state.provinceLabels = null; state.buildings = null; state.massing = null; state.xray = null; state.campus = null; state.placeBuildings = null; state.areaLayers = null; state.provinceLayers = null; state.provinceModel = null;
+    for (const cleanup of [() => state.pins?.dispose(), () => state.labels?.dispose(), () => state.provinceLabels?.dispose(), () => state.campus?.dispose(), () => state.placeBuildings?.dispose(), () => state.subLayers?.dispose(), () => state.xray?.dispose(), () => state.buildings?.dispose(), () => state.massing?.dispose(), () => state.map?.remove()]) { try { cleanup(); } catch (err) { console.warn('Map cleanup', err); } }
+    state.map = null; state.pins = null; state.labels = null; state.provinceLabels = null; state.buildings = null; state.massing = null; state.xray = null; state.campus = null; state.placeBuildings = null; state.subLayers = null; state.areaLayers = null; state.provinceLayers = null; state.provinceModel = null;
     throw e;
   }
 }
@@ -998,7 +1195,7 @@ function closeMobilePanel() {
   $('mobile-panel').setAttribute('aria-expanded', 'false');
   if (mobilePortrait()) {
     $('mobile-panel').focus({preventScroll: true});
-    if (state.panel.mode === 'overview') renderPanel();
+    if (['overview', 'area'].includes(state.panel.mode)) { renderPanel(); if (wasOpen && byLevel()) fitMap(); }
     // The sheet covered most of the map: re-frame the selected area with the full screen (3D preset when on).
     else if (wasOpen && state.panel.mode === 'neighborhood' && state.loaded) { const f = selectedNeighborhood(); if (f) fitArea(f); }
     else if (wasOpen && state.loaded && state.panel.mode === 'venue') frameVenue(buildVenueProfile(state.scopeRows, {mallId: state.panel.id, venue: state.panel.venue, centers: state.data.centers, geojson: state.neighborhoods}));
@@ -1044,6 +1241,10 @@ function restoreFromURL() {
   const p = nav.read();
   for (const f of FIELDS) if (p.has(f)) $(f).value = f === 'province' ? (provinceNameFrom(p.get(f)) || p.get(f)) : p.get(f);
   if (!$('cohort').value) $('cohort').value = 'refresh';
+  // A district or subdistrict of the address (at=BKK/D/1039, at=BKK/S/103902): its province comes from its code; a neighbourhood goes first.
+  const code = p.get('sub') || p.get('district') || '', over = provinceNameFrom(provinceOfCode(code)), known = over && !selectedNeighborhood() && [...$('province').options].some(o => o.value === over);
+  state.area = known ? {district: districtOfCode(code), sub: code.length === 6 ? code : ''} : noArea();
+  if (known) { $('province').value = over; settleArea(); }
   if (['centers', 'mix', 'compare'].includes(p.get('view'))) state.view = p.get('view');
   const areas = p.get('areas') || '';
   if (areas === 'all') { state.autoFocus = false; state.focusAreaIds = []; }
@@ -1068,7 +1269,7 @@ function frameOpen() {
 /** Browser back / forward (citymeter-shell): show the level the restored address names. */
 function restoreFromHistory() {
   for (const f of FIELDS) $(f).value = '';
-  Object.assign(state, {view: 'centers', focusAreaIds: [], autoFocus: true, panel: overviewPanel(), history: []});
+  Object.assign(state, {view: 'centers', focusAreaIds: [], autoFocus: true, panel: overviewPanel(), history: [], area: noArea()});
   state.popup?.remove(); state.popup = null;
   restoreFromURL();
   $('toggle-3d').setAttribute('aria-pressed', String(state.view3d));
@@ -1084,8 +1285,8 @@ function wireEvents() {
     timer = setTimeout(() => {
       state.focusAreaIds = [];
       state.history = [];
-      const feature = selectedNeighborhood();
-      state.panel = feature ? {mode: 'neighborhood', id: areaKey(feature), venue: ''} : overviewPanel();
+      if (['province', 'neighborhood', 'group', 'where'].includes(f)) state.area = noArea();       // another province, or a neighbourhood, closes the open district
+      state.panel = basePanel();
       update({fit: f !== 'search'});
     }, f === 'search' ? 180 : 0);
   });
@@ -1106,7 +1307,7 @@ function wireEvents() {
     });
   });
 
-  $('fit-map').onclick = () => { if (selectedNeighborhood() || state.rows.some(hasPoint)) fitMap(); };
+  $('fit-map').onclick = () => { if (selectedNeighborhood() || byLevel() || state.rows.some(hasPoint)) fitMap(); };
   $('bangkok-map').onclick = () => { if (state.map) applyPreset(state.map, state.view3d ? 'city' : 'plan', {center: BANGKOK.center, zoom: BANGKOK.zoom, animate: animate()}); };
   $('toggle-3d').onclick = toggle3d;
   $('toggle-eye').onclick = toggleTwoPoint;
@@ -1134,6 +1335,7 @@ function wireEvents() {
  */
 const PARTIAL = {
   'data/provinces.geojson': ['กรอบจังหวัด', 'แผนที่ไม่แสดงขอบจังหวัด', 'Province outlines', 'The map shows no province outlines'],
+  'subareas': ['ขอบเขตเขต/อำเภอและแขวง/ตำบล', 'จังหวัดนี้แสดงได้ถึงระดับจังหวัด ตัวเลขในแผงและตารางยังใช้ได้', 'District and subdistrict outlines', 'This province is shown as a whole; the figures in the panel and the table still hold'],
   'basemap': ['แผนที่ฐาน', 'ถนน แหล่งน้ำ และอาคารพื้นหลังอาจไม่แสดง ข้อมูลในแผงและตารางยังใช้ได้', 'Basemap', 'Roads, water and background buildings may be missing; the panel and the table still work'],
   'data/brand-logos.json': ['โลโก้แบรนด์', 'แสดงชื่อแทนโลโก้', 'Brand logos', 'Names are shown instead of logos'],
   'data/venue-logos.json': ['โลโก้สถานที่', 'แสดงชื่อแทนโลโก้', 'Venue logos', 'Names are shown instead of logos'],
@@ -1180,12 +1382,16 @@ async function init() {
     for (const f of state.neighborhoods.features) { const o = document.createElement('option'); o.value = areaKey(f); o.textContent = f.properties.name; $('neighborhood').append(o); }
     $('category-items').innerHTML = Object.entries(SEGMENTS).map(([, name], i) => `<span><i class="category-swatch category-${i + 1}" aria-hidden="true"></i>${esc(name)}</span>`).join('');
 
+    state.subareas = createSubareaStore({fetchJSON, onLoad: onOutlines, onError: onOutlinesFailed});
     restoreFromURL();
+    // A shared link to a district opens on that district: its outlines are waited for a moment, never longer.
+    if (areaCode()) await Promise.race([state.subareas.ensure(provinceOfCode(areaCode())), new Promise(resolve => setTimeout(resolve, AREA_WAIT_MS))]);
     $('toggle-3d').setAttribute('aria-pressed', String(state.view3d));
     syncEyeToggle();
     try { $('theme').value = localStorage.getItem('citymeter-luxury-theme') || 'auto'; } catch {}
     applyTheme();
     wireEvents();
+    state.started = true;
     update();
     if (state.panel.mode !== 'overview') openMobilePanel();
     window.dispatchEvent(new CustomEvent('citymeter:ready'));

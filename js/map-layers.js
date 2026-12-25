@@ -162,7 +162,7 @@ export function installAreaLabels(map, container, {onSelect, reservedBottom = ()
   host.className = 'area-labels';
   host.setAttribute('aria-label', hostLabel);
   container.append(host);
-  let labels = [], frame = 0;
+  let labels = [], frame = 0, boxes = [];
   const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
   function layout() {
@@ -192,6 +192,7 @@ export function installAreaLabels(map, container, {onSelect, reservedBottom = ()
       e.button.hidden = !position;
       if (position) { e.button.style.left = `${position.x}px`; e.button.style.top = `${position.y}px`; placed.push(position.box); }
     }
+    boxes = placed;
   }
   const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); };
 
@@ -219,5 +220,6 @@ export function installAreaLabels(map, container, {onSelect, reservedBottom = ()
   }
   map.on('move', schedule);
   map.on('resize', schedule);
-  return {update, layout: schedule, dispose() { cancelAnimationFrame(frame); map.off('move', schedule); map.off('resize', schedule); host.remove(); }};
+  /** `boxes()`: the names shown in the last frame, in map-container pixels. */
+  return {update, layout: schedule, boxes: () => boxes, dispose() { cancelAnimationFrame(frame); map.off('move', schedule); map.off('resize', schedule); host.remove(); }};
 }
