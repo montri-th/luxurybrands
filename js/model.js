@@ -128,7 +128,9 @@ export const MEASURES = Object.freeze({
   brands: Object.freeze({id: 'brands', field: 'brands', unit: 'แบรนด์', other: 'pos', otherUnit: 'สาขา'}),
   branches: Object.freeze({id: 'branches', field: 'pos', unit: 'สาขา', other: 'brands', otherUnit: 'แบรนด์'}),
 });
-export const measureOf = (rows = []) => (new Set(rows.map(r => r.brand)).size === 1 ? MEASURES.branches : MEASURES.brands);
+/** One company with several brands is counted by its boutiques too. */
+const oneCompany = rows => rows.length > 0 && Boolean(rows[0].owner) && rows.every(r => r.owner === rows[0].owner);
+export const measureOf = (rows = []) => (new Set(rows.map(r => r.brand)).size === 1 || oneCompany(rows) ? MEASURES.branches : MEASURES.brands);
 
 /** A usable source coordinate inside Thailand's bounding box. */
 export const hasPoint = r => Number.isFinite(r.latitude) && Number.isFinite(r.longitude) &&
@@ -158,6 +160,8 @@ export function filterRows(rows, f = {}) {
     if (f.cohort === 'all' && isMatchedHistory(r)) return false;
     if ((!f.cohort || f.cohort === 'refresh') && (r.origin !== 'market_refresh' || isClosed(r) || r.status === 'closure_conflict_review')) return false;
     if (f.segment && !inSegment(r, f.segment)) return false;
+    if (f.brand && r.brandId !== f.brand && r.brand !== f.brand) return false;
+    if (f.owner && r.owner !== f.owner) return false;
     if (f.province && r.province !== f.province) return false;
     if (f.channel && r.channel !== f.channel) return false;
     if (f.venue && r.venue !== f.venue) return false;

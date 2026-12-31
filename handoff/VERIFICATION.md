@@ -1,5 +1,7 @@
 # Verification record — release 0.9.0 (2026-12-25)
 
+**Release 0.9.8 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, a view about one brand or one company shows all of its places, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point and shows the neighbourhoods where this kind of business gathers. New data file: the companies behind 49 brands (`data/brand-groups.json`). This demo's own tests pass.
+
 The register's second round: 498 outlets checked on 19 December 2026 beside the 349 of 21 October, their venues, a first screen and a country view for 39 provinces. Prepared on a local branch; everything below is local.
 
 - **Data, against the published file of 0.8.17:** `scripts/build-outlets.py` rebuilds the 565 published rows and 39 malls from the sheet's export; with the corrections named in `data/build-report.json` undone nothing differs but one field that is no longer published: `note`, the remark on a record, which the page never read (`tests/outlets.test.js` compares SHA-256). `--check` gives the three files byte for byte.
