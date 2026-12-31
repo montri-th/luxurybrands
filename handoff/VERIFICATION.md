@@ -1,5 +1,7 @@
 # Verification record — release 0.9.0 (2026-12-25)
 
+**Release 0.9.9 (2026-12-31, cache tag `20261231-r5`):** citymeter-shell 0.12.0: how much the page is used is counted in totals, without knowing who; a line under the answer says what is counted and turns it off. No data file changes. This demo's own tests pass.
+
 **Release 0.9.8 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, a view about one brand or one company shows all of its places, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point and shows the neighbourhoods where this kind of business gathers. New data file: the companies behind 49 brands (`data/brand-groups.json`). This demo's own tests pass.
 
 The register's second round: 498 outlets checked on 19 December 2026 beside the 349 of 21 October, their venues, a first screen and a country view for 39 provinces. Prepared on a local branch; everything below is local.
