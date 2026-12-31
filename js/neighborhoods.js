@@ -74,15 +74,20 @@ export function neighborhoodFeatures(geojson) {
     .filter(feature => ['Polygon', 'MultiPolygon', 'GeometryCollection'].includes(feature?.geometry?.type));
 }
 
+/** A row of the published page names its neighbourhood itself (`areaId`, '' = outside every outline), because its exact point comes with the part of its province. */
+const named = row => (typeof row?.areaId === 'string' ? row.areaId : null);
+const idOf = feature => String(feature?.properties?.id ?? feature?.id ?? '');
+
 // Shared edges/overlaps resolve to the lowest explicit priority, then stable ID.
 export function assignNeighborhood(row, geojson) {
+  if (named(row) !== null) return neighborhoodFeatures(geojson).find(feature => idOf(feature) === row.areaId) || null;
   return neighborhoodFeatures(geojson).filter(feature => pointInFeature(row, feature)).sort((a, b) =>
     (a.properties?.priority ?? 100) - (b.properties?.priority ?? 100) ||
     String(a.properties?.id ?? a.id).localeCompare(String(b.properties?.id ?? b.id)))[0] || null;
 }
 
 export function neighborhoodRows(rows, feature) {
-  return rows.filter(row => pointInFeature(row, feature));
+  return rows.filter(row => (named(row) !== null ? row.areaId === idOf(feature) : pointInFeature(row, feature)));
 }
 
 function featureCenter(feature) {
