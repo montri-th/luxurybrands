@@ -70,7 +70,7 @@ test('one brand is counted by its branches: map, legend, labels, lists and the f
   assert.ok(html.includes('สาขาของ JOURNAL ใน 15 จังหวัด') && html.includes('data-action="select-province" data-id="BKK"'));
   assert.ok(!html.includes('ของแบรนด์อยู่ใน') && html.includes('กลุ่มขยาย'), 'a share of one brand says nothing');
   assert.equal(buildBrandReach(rows, geojson, data.centers), null);
-  assert.match(text('js/app.js'), /state\.autoFocus && !feature && !oneBrand\(\) \? top\.areaIds : \[\]/, 'one brand is shown whole');
+  assert.match(text('js/app.js'), /state\.autoFocus && !zoneOpen\(\) && !subjectOn\(\) && !feature && !oneBrand\(\) \? top\.areaIds : \[\]/, 'one brand is shown whole');
 });
 
 test('the panel lists every province that holds a branch: the first eight open, the others behind one press', () => {

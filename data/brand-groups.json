@@ -1,0 +1,354 @@
+{
+ "schema": "citymeter-brand-groups/1",
+ "asOf": "2026-12-30",
+ "source": {
+  "th": "ชีตวิจัยบริษัทแม่ของแบรนด์ ทีมวิจัย Landometer อ่าน 30 ธ.ค. 2569 แต่ละแบรนด์มีหน้าอ้างอิงที่ผู้อ่านคนที่สองเปิดแล้วพบข้อความนั้น",
+  "en": "Research sheet of brands’ parent companies, Landometer research team, read 30 Dec 2026; each brand has a page where a second reader found it said"
+ },
+ "brands": 49,
+ "groups": {
+  "Aesop": {
+   "group": "L’Oréal Groupe",
+   "th": "ลอรีอัล",
+   "basis": "other page",
+   "source": "loreal.com",
+   "url": "https://www.loreal.com/en/press-release/group/loreal-completes-acquisition-of-aesop/"
+  },
+  "Amétora": {
+   "group": "United Lasting Group",
+   "th": "ยูไนเต็ด ลาสติ้ง กรุ๊ป",
+   "basis": "official page",
+   "source": "United Lasting Group",
+   "url": "https://ulg.co.th/brand-partnerships/"
+  },
+  "BVLGARI": {
+   "group": "LVMH",
+   "th": "แอลวีเอ็มเอช",
+   "basis": "official page",
+   "source": "LVMH – Bvlgari",
+   "url": "https://www.lvmh.com/en/our-maisons/watches-jewelry/bulgari/"
+  },
+  "BYREDO": {
+   "group": "Puig",
+   "th": "พูอิก",
+   "basis": "other page",
+   "source": "downloads.press.puig.com",
+   "url": "https://downloads.press.puig.com/PressAlerts/2022/Byredo/PuigAnnouncementEnglishMay2022LinkedIn.pdf#page=1"
+  },
+  "Balenciaga": {
+   "group": "Kering",
+   "th": "เคอริ่ง",
+   "basis": "official page",
+   "source": "Kering – Balenciaga Siam Paragon",
+   "url": "https://www.kering.com/en/talent/job-offers/asia/balenciaga-sales-client-advisor-siam-paragon-1/"
+  },
+  "Bottega Veneta": {
+   "group": "Kering",
+   "th": "เคอริ่ง",
+   "basis": "official page",
+   "source": "Kering – Bottega Veneta",
+   "url": "https://www.kering.com/en/houses/fashion-and-leather-goods/bottega-veneta/"
+  },
+  "Burberry": {
+   "group": "Burberry Group",
+   "th": "เบอร์เบอรี่ กรุ๊ป",
+   "basis": "annual report",
+   "source": "Burberry Group – Annual financial statements",
+   "url": "https://www.burberryplc.com/content/dam/burberryplc/corporate/oar/oar-2024-2025/financial-statements.pdf#page=54"
+  },
+  "CELINE": {
+   "group": "LVMH",
+   "th": "แอลวีเอ็มเอช",
+   "basis": "other page",
+   "source": "lvmh.com",
+   "url": "https://www.lvmh.com/en/our-maisons/fashion-leather-good/celine"
+  },
+  "CHANEL": {
+   "group": "CHANEL Group",
+   "th": "ชาแนล",
+   "basis": "official page",
+   "source": "CHANEL – Customer privacy policy",
+   "url": "https://www.chanel.com/puls-img/1793807557707-en-customer-privacy-policy-oct-2026.pdf#page=58"
+  },
+  "COMME des GARÇONS": {
+   "group": "COMO Group",
+   "th": "โคโม กรุ๊ป",
+   "basis": "official page",
+   "source": "COMO Group",
+   "url": "https://www.comogroup.com/fashion/"
+  },
+  "Cartier": {
+   "group": "Richemont",
+   "th": "ริชมอนท์",
+   "basis": "official page",
+   "source": "Richemont Thailand via Joblum",
+   "url": "https://th.joblum.com/job/high-jewelry-executive-contract-cartier/1446049"
+  },
+  "Clarins": {
+   "group": "Central Group",
+   "th": "กลุ่มเซ็นทรัล",
+   "basis": "other page",
+   "source": "hub.optiwise.io",
+   "url": "https://hub.optiwise.io/storage/13/annual-report/2025/crc-ar2025-en.pdf#page=52"
+  },
+  "Clé de Peau Beauté": {
+   "group": "Shiseido Group",
+   "th": "ชิเซโด้",
+   "basis": "official page",
+   "source": "HiSoParty",
+   "url": "https://www.hisopartyofficial.com/content/exclusive-launch-of-cle-de-peau-beaute-key-radiance-care"
+  },
+  "DIOR": {
+   "group": "LVMH",
+   "th": "แอลวีเอ็มเอช",
+   "basis": "other page",
+   "source": "lvmh.com",
+   "url": "https://www.lvmh.com/en/our-maisons/fashion-leather-good/christian-dior"
+  },
+  "Dolce & Gabbana": {
+   "group": "Dolce & Gabbana Group",
+   "th": "โดลเช่ แอนด์ กาบบาน่า",
+   "basis": "official page",
+   "source": "Dolce & Gabbana",
+   "url": "https://world.dolcegabbana.com/corporate/subsidiaries"
+  },
+  "Estée Lauder": {
+   "group": "The Estée Lauder Companies",
+   "th": "เอสเต ลอเดอร์ คอมพานีส์",
+   "basis": "official page",
+   "source": "DKSH – Expand magazine",
+   "url": "https://www.dksh.com/sites/dksh_com/downloads/1412862637833/download_publication_expand7_201411_pdf_en.pdf#page=28"
+  },
+  "FENDI": {
+   "group": "LVMH",
+   "th": "แอลวีเอ็มเอช",
+   "basis": "annual report",
+   "source": "LVMH Universal Registration Document",
+   "url": "https://urd.lvmh.com/en/urd-2023-va_vdef.pdf#page=307"
+  },
+  "Ferragamo": {
+   "group": "Ferragamo Group",
+   "th": "เฟอร์รากาโม",
+   "basis": "other page",
+   "source": "group.ferragamo.com",
+   "url": "https://group.ferragamo.com/en/the-group/group-overview"
+  },
+  "Gucci": {
+   "group": "Kering",
+   "th": "เคอริ่ง",
+   "basis": "official page",
+   "source": "Gucci Thailand",
+   "url": "https://www.gucci.com/th/en_gb/st/legal-landing"
+  },
+  "Hermès": {
+   "group": "Hermès International",
+   "th": "แอร์เมส อินเตอร์เนชั่นแนล",
+   "basis": "official page",
+   "source": "Hermès Thailand",
+   "url": "https://www.hermes.com/th/en/legal/6504-general-terms-and-conditions-use/"
+  },
+  "ISSEY MIYAKE": {
+   "group": "COMO Group",
+   "th": "โคโม กรุ๊ป",
+   "basis": "other page",
+   "source": "comogroup.com",
+   "url": "https://www.comogroup.com/fashion/"
+  },
+  "Jimmy Choo": {
+   "group": "Capri Holdings",
+   "th": "คาปรี โฮลดิงส์",
+   "basis": "annual report",
+   "source": "Capri Holdings SEC annual filing",
+   "url": "https://www.sec.gov/Archives/edgar/data/1530721/000153072125000082/capriholdingsltd_x2025xv1g.pdf#page=134"
+  },
+  "Jo Malone London": {
+   "group": "The Estée Lauder Companies",
+   "th": "เอสเต ลอเดอร์ คอมพานีส์",
+   "basis": "other page",
+   "source": "elcompanies.com",
+   "url": "https://www.elcompanies.com/en/who-we-are/our-heritage"
+  },
+  "La Mer": {
+   "group": "The Estée Lauder Companies",
+   "th": "เอสเต ลอเดอร์ คอมพานีส์",
+   "basis": "official page",
+   "source": "ELCA บน JobThai",
+   "url": "https://www.jobthai.com/th/company/136316"
+  },
+  "Lancôme": {
+   "group": "L’Oréal Groupe",
+   "th": "ลอรีอัล",
+   "basis": "official page",
+   "source": "L’Oréal Thailand profile on EABC",
+   "url": "https://www.eabc-thailand.org/member/208/"
+  },
+  "Le Labo": {
+   "group": "The Estée Lauder Companies",
+   "th": "เอสเต ลอเดอร์ คอมพานีส์",
+   "basis": "other page",
+   "source": "investors.elcompanies.com",
+   "url": "https://investors.elcompanies.com/en/who-we-are/our-heritage"
+  },
+  "Longines": {
+   "group": "Swatch Group",
+   "th": "สวอท์ช กรุ๊ป",
+   "basis": "official page",
+   "source": "The Swatch Group Trading (Thailand) recruitment",
+   "url": "https://th.joblum.com/job/sales-associate-longines/1337145"
+  },
+  "Louis Vuitton": {
+   "group": "LVMH",
+   "th": "แอลวีเอ็มเอช",
+   "basis": "other page",
+   "source": "lvmh.com",
+   "url": "https://www.lvmh.com/en/our-maisons/fashion-leather-good/louis-vuitton/"
+  },
+  "MCM": {
+   "group": "Sungjoo Group",
+   "th": "ซองจู กรุ๊ป",
+   "basis": "other page",
+   "source": "sungjoogroup.com",
+   "url": "https://www.sungjoogroup.com/en/brand/mcm.asp"
+  },
+  "Maison Francis Kurkdjian": {
+   "group": "LVMH",
+   "th": "แอลวีเอ็มเอช",
+   "basis": "other page",
+   "source": "lvmh.com",
+   "url": "https://www.lvmh.com/en/publications/maison-francis-kurkdjian-rejoint-le-groupe-lvmh"
+  },
+  "Maurice Lacroix": {
+   "group": "DKSH",
+   "th": "ดีเคเอสเอช",
+   "basis": "official page",
+   "source": "DKSH",
+   "url": "https://www.dksh.com/global-en/home/media/news/dksh-sharpens-focus-on-core-business-with-the-sale-of-maurice-lacroix-to-saat-saat"
+  },
+  "Max Mara": {
+   "group": "Pacifica Group",
+   "th": "แปซิฟิกา กรุ๊ป",
+   "basis": "official page",
+   "source": "Pacifica Group",
+   "url": "https://pacifica.co.th/brands/maxmara/"
+  },
+  "OMEGA": {
+   "group": "Swatch Group",
+   "th": "สวอท์ช กรุ๊ป",
+   "basis": "official page",
+   "source": "The Swatch Group",
+   "url": "https://www.swatchgroup.com/en/job/35226"
+  },
+  "PAÑPURI": {
+   "group": "KOSÉ",
+   "th": "โคเซ่",
+   "basis": "official page",
+   "source": "KOSÉ",
+   "url": "https://koseholdings.co.jp/en/kose/news/2556/"
+  },
+  "Paul Smith": {
+   "group": "Central Group",
+   "th": "กลุ่มเซ็นทรัล",
+   "basis": "annual report",
+   "source": "Central Retail รายงานที่ปรึกษาทางการเงินอิสระ",
+   "url": "https://www.centralretail.com/storage/document/shareholder-meetings/2025/crc-egm2025-1-invitation-full-en.pdf#page=240"
+  },
+  "Prada": {
+   "group": "1913 Group",
+   "th": "1913 กรุ๊ป",
+   "basis": "other page",
+   "source": "1913group.com",
+   "url": "https://www.1913group.com/en/news-media/press-releases-documents/2026/26-12-01-1913-group-cs.html"
+  },
+  "Rado": {
+   "group": "Swatch Group",
+   "th": "สวอท์ช กรุ๊ป",
+   "basis": "official page",
+   "source": "Rado Thailand",
+   "url": "https://www.rado.com/th_th/contact-us/sendYourWatch?country=TH"
+  },
+  "Ralph Lauren": {
+   "group": "Central Group",
+   "th": "กลุ่มเซ็นทรัล",
+   "basis": "annual report",
+   "source": "Central Retail One Report",
+   "url": "https://hub.optiwise.io/storage/13/annual-report/2025/crc-ar2025-en.pdf#page=28"
+  },
+  "Rolex": {
+   "group": "Rolex",
+   "th": "โรเล็กซ์",
+   "basis": "other page",
+   "source": "rolex.com",
+   "url": "https://www.rolex.com/en-gb/about-rolex/history/1905-1919"
+  },
+  "Saint Laurent": {
+   "group": "Kering",
+   "th": "เคอริ่ง",
+   "basis": "official page",
+   "source": "Central Embassy",
+   "url": "https://www.centralembassy.com/store/saint-laurent/"
+  },
+  "Shiseido": {
+   "group": "Shiseido Group",
+   "th": "ชิเซโด้",
+   "basis": "official page",
+   "source": "Shiseido Thailand",
+   "url": "https://www.shiseido.co.th/th/terms-of-use.html"
+  },
+  "TAG Heuer": {
+   "group": "LVMH",
+   "th": "แอลวีเอ็มเอช",
+   "basis": "official page",
+   "source": "TAG Heuer – Legal notice",
+   "url": "https://www.tagheuer.com/th/en/legal/legal-notice.html"
+  },
+  "THANN": {
+   "group": "Rohto Pharmaceutical",
+   "th": "โรห์โต ฟาร์มาซูติคอล",
+   "basis": "other page",
+   "source": "tractus.jp",
+   "url": "https://tractus.jp/tractus-ma-partners-advises-rohto-pharmaceutical-on-successful-closing-of-thann-oryza-acquisition/"
+  },
+  "TOM FORD": {
+   "group": "The Estée Lauder Companies",
+   "th": "เอสเต ลอเดอร์ คอมพานีส์",
+   "basis": "official page",
+   "source": "The Estée Lauder Companies",
+   "url": "https://investors.elcompanies.com/en/news-and-media/newsroom/press-releases/2023/04-28-2023-171511000"
+  },
+  "TUDOR": {
+   "group": "Montres TUDOR SA",
+   "th": "มงต์ ตูดอร์",
+   "basis": "official page",
+   "source": "Siam Swiss",
+   "url": "https://www.tudorwatch.com/en/data-protection"
+  },
+  "Tory Burch": {
+   "group": "PP Group",
+   "th": "พีพี กรุ๊ป",
+   "basis": "other page",
+   "source": "marketthink.co",
+   "url": "https://www.marketthink.co/45749"
+  },
+  "Van Cleef & Arpels": {
+   "group": "Richemont",
+   "th": "ริชมอนท์",
+   "basis": "official page",
+   "source": "Richemont Thailand via Joblum",
+   "url": "https://th.joblum.com/job/client-development-manager-van-cleef-arpels/1338879"
+  },
+  "Versace": {
+   "group": "1913 Group",
+   "th": "1913 กรุ๊ป",
+   "basis": "official page",
+   "source": "1913 Group",
+   "url": "https://www.1913group.com/en/news-media/press-releases-documents/2026/26-12-01-1913-group-cs.html"
+  },
+  "adidas Originals": {
+   "group": "adidas",
+   "th": "อาดิดาส",
+   "basis": "other page",
+   "source": "adidas.co.th",
+   "url": "https://www.adidas.co.th/en/originals"
+  }
+ }
+}
